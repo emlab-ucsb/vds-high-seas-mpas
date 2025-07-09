@@ -1,0 +1,7 @@
+rast,nonPNA,HS,displaced,R_e,species_code,species,rcp,scenario,scenario_clean
+bet_pna_biomass_4.5_extrapolated_mt_updated_res,1606423.1893759072,918444.4239354506,687978.7654404566,0.5717325484402804,bet,bigeye,4.5,Protect HS,protect_hs
+bet_pna_biomass_8.5_extrapolated_mt_updated_res,1663411.1419845372,930057.4383966848,733353.7035878524,0.5591266133320937,bet,bigeye,8.5,Protect HS,protect_hs
+skj_pna_biomass_4.5_extrapolated_mt_updated_res,2732907.975731408,1408443.2995324228,1324464.6761989854,0.5153643342694264,skj,skipjack,4.5,Protect HS,protect_hs
+skj_pna_biomass_8.5_extrapolated_mt_updated_res,2813364.6333797425,1420078.284833368,1393286.3485463746,0.5047615470758954,skj,skipjack,8.5,Protect HS,protect_hs
+yft_pna_biomass_4.5_extrapolated_mt_updated_res,3014194.6289078332,1381288.8432371728,1632905.7856706604,0.4582613312325059,yft,yellowfin,4.5,Protect HS,protect_hs
+yft_pna_biomass_8.5_extrapolated_mt_updated_res,3009144.1901490763,1374555.547499381,1634588.6426496953,0.45679284894330174,yft,yellowfin,8.5,Protect HS,protect_hs

@@ -1,0 +1,67 @@
+fishery,species,parameter,value,description,source,label,notes
+purse_seine,skipjack,K,7204500,Carrying capacity of skipjack tuna,Median value from Castillo Jordan et al. (2022) Table 4,$K$,NA
+purse_seine,skipjack,Bc_B0,0.51,Spawning biomass for a recent period (2018–2021) relative to the average spawning biomass predicted to occur in the absence of fishing for the period 2011–2020,Median value from Castillo Jordan et al. (2022) Table 4,$\frac{SB_{recent}}{SB_{F=0}}$,NA
+purse_seine,skipjack,Cnow,1530208,"Catch in the last year of the assessment (2021, mt)",Median value from Castillo Jordan et al. (2022) Table 4,$C_{now}$,NA
+purse_seine,skipjack,B_Bmsy,2.98,Spawning biomass for a recent period (2018–2021) relative to the spawning biomass that produces maximum sustainable yield,Median value from Castillo Jordan et al. (2022) Table 4,$\frac{SB_{recent}}{SB_{MSY}}$,NA
+purse_seine,skipjack,Bmsy,1335000,Spawning biomass that will produce the maximum sustainable yield (mt),Median value from Castillo Jordan et al. (2022) Table 4,$SB_{MSY}$,NA
+purse_seine,skipjack,Bnow,NA,Estimated current spawning stock biomass (mt),$\frac{SB_{recent}}{SB_{MSY}}$ * $SB_{MSY}$ from Castillo Jordan et al. (2022) Table 4,$B_{now}$,NA
+purse_seine,skipjack,r,0.57,Intrinsic growth rate,"From FishBase (Froese and Pauly, 2022): 0.95 CL = 0.41-0.78",$r$,NA
+purse_seine,skipjack,A_MPA,NA,Area of proposed MSP scenario (sq. km),Calculated from MSP proposals,$A_{MPA}$,NA
+purse_seine,skipjack,A_HR,NA,Mean home range size of skipjack (sq. km),"Mean of 0.95 utilization distribution values for three Thunnus species from Schaefer et al., (2007, 2011, 2014), Wilson et al., (2005), Schaefer et al., (2015), and Galuardi and Lutcavage (2012)",$A_{HR}$,NA
+purse_seine,skipjack,base_theta,NA,Within-country fish movement,Calculated as the size of the area that contains 0.95 of the total biomass in the stock assessment area relative to the size of the stock assessment area with biomass data from Bell et al. (2021) (value 0-1),$\theta$,NA
+purse_seine,skipjack,beta,1.3,Commonly used cost functions that assume increasing units of effort are increasingly costly to apply,Costello et al. (2016),$\beta$,NA
+purse_seine,skipjack,p,1553,Average price of skipjack tuna (USD per mt),2016-2020 average of Yaizu purse seine caught skipjack and Thai skipjack imports from FFA (2022),$p$,NA
+purse_seine,skipjack,E,45033,PNA Total Allocated Effort (vessel-days) in 2021,PNA website (2021),$\bar{E}$,NA
+purse_seine,skipjack,E_nonPNA,NA,Total scaled estimated effort (vessel-days) in 2022 for the non-PNA patch used as an annual effort cap,Calculated from Global Fishing Watch effort data in the region. Data were scaled across the entire study region to ensure that the sum of effort in the PNA countries was equal to the Total Allocated Effort ($\bar{E}$) for that year. The non-PNA patch received the same scaling factor.,$\bar{E}_{nonPNA}$,NA
+purse_seine,skipjack,q,NA,Catchability coefficient,"Calculated using catch and biomass from Castillo Jordan et al. (2022), the PNA Total Allocated Effort ($\bar{E}$), the total scaled estimated effort from Global Fishing Watch data for the non-PNA patch ($\bar{E}_{nonPNA}$), and patch area ($a_i$)",$q_{i}$,NA
+purse_seine,skipjack,patch_area,NA,Relative area of each patch,Marine Conservation Institute (2022); manual calculation for non-PNA patch using the sf R package,$a_{i}$,NA
+purse_seine,skipjack,c,900,Estimated cost parameter that represents the opportunity cost of fishing,"Calculated for 2022 as (price per metric ton * catch - vessel day price)/effort in that year, where catch comes from Castillo Jordan et al. (2022) Table 4",$c$,NA
+purse_seine,skipjack,f,NA,Proportions of tuna biomass in model patches,Calculated from projections of tuna biomass from Bell et al. (2021),$f_{i}$,NA
+purse_seine,skipjack,R_0,NA,Current level of MPA coverage as proportion of 2015-2022 mean biomass within the boundaries of existing MPAs,Bell et al. (2021); Marine Conservation Institute (2022),$R_{0}$,NA
+purse_seine,skipjack,R_i_4.5,NA,Proportion of RCP 4.5 biomass (2015-2022 mean) within a patch that is covered by existing and proposed protected areas,Bell et al. (2021); Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i, 4.5}$",NA
+purse_seine,skipjack,R_i_8.5,NA,Proportion of RCP 8.5 biomass (2015-2022 mean) within a patch that is covered by existing and proposed protected areas,Bell et al. (2021); Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i, 8.5}$",NA
+purse_seine,skipjack,R_i_hist,NA,Proportion of historical biomass (1980-2010 average) within a patch that is covered by existing and proposed protected areas,Bell et al. (2021); Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i,hist}$",NA
+longline,bigeye,K,NA,Carrying capacity of bigeye tuna,NA,$K$,NA
+longline,bigeye,Bc_B0,NA,NA,NA,$\frac{SB_{recent}}{SB_{F=0}}$,NA
+longline,bigeye,Cnow,NA,Latest catch (mt),NA,$C_{now}$,NA
+longline,bigeye,B_Bmsy,NA,NA,NA,$\frac{SB_{recent}}{SB_{MSY}}$,NA
+longline,bigeye,Bmsy,NA,NA,NA,$SB_{MSY}$,NA
+longline,bigeye,Bnow,NA,Current estimated stock biomass,NA,$B_{now}$,NA
+longline,bigeye,r,0.65,Intrinsic growth rate,From Fishbase: 0.95 CL = 0.43-0.98,$r$,NA
+longline,bigeye,A_MPA,NA,Area of proposed MSP scenario (sq. km),NA,$A_{MPA}$,NA
+longline,bigeye,A_HR,NA,Mean home range size of bigeye (km),NA,$A_{HR}$,NA
+longline,bigeye,base_theta,NA,Within-country fish movement,NA,$\theta$,NA
+longline,bigeye,beta,1.3,Commonly used cost functions that assume increasing units of effort are increasingly costly to apply,NA,$\beta$,NA
+longline,bigeye,p,NA,Average price of bigeye tuna (USD per mt),NA,$p$,NA
+longline,bigeye,E,NA,Total Allocated Effort (days) in a year,NA,$\bar{E}$,NA
+longline,bigeye,E_nonPNA,NA,NA,NA,$\bar{E}_{nonPNA}$,NA
+longline,bigeye,q,NA,Catchability coefficient,NA,$q_{i}$,NA
+longline,bigeye,patch_area,NA,Area of each patch ($km^2$),Marine Conservation Institute (2022); manual calculation for non-PNA patch using the sf R package,$a_{i}$,NA
+longline,bigeye,c,NA,Estimated cost parameter that represents the opportunity cost of fishing,NA,$c$,NA
+longline,bigeye,f,NA,Proportions of tuna biomass in model patches,Calculated from projections of tuna biomass from Bell et al. 2021,$f_{i}$,NA
+longline,bigeye,R_0,NA,Current level of MPA coverage as proportion of 2015-2022 mean biomass within the boundaries of existing MPAs,Bell et al. (2021); Marine Conservation Institute (2022),$R_{0}$,NA
+longline,bigeye,R_i_4.5,NA,Proportion of EEZ within existing and proposed protected areas,Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i, 4.5}$",NA
+longline,bigeye,R_i_8.5,NA,Proportion of RCP 8.5 biomass within a patch that is covered by existing and proposed protected areas,Bell et al. (2021); Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i, 8.5}$",NA
+longline,bigeye,R_i_hist,NA,Proportion of historical biomass (1980-2010 average) within a patch that is covered by existing and proposed protected areas,Bell et al. (2021); Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i,hist}$",NA
+longline,yellowfin,K,NA,Carrying capacity of yellowfin tuna,Median value from Vincente et al. 2020 Table 4,$K$,3603980
+longline,yellowfin,Bc_B0,NA,Spawning biomass for a recent period (2015–2018) relative to the average spawning biomass predicted to occur in the absence of fishing for the period 2008–2017,Median value from Vincente et al. 2020 Table 4,$\frac{SB_{recent}}{SB_{F=0}}$,0.583
+longline,yellowfin,Cnow,NA,Latest catch (mt),Median value from Vincente et al. 2020 Table 4,$C_{now}$,711072
+longline,bigeye,B_Bmsy,NA,NA,NA,$\frac{SB_{recent}}{SB_{MSY}}$,NA
+longline,bigeye,Bmsy,NA,NA,NA,$SB_{MSY}$,NA
+longline,yellowfin,Bnow,NA,Current estimated stock biomass,Median value from Vincente et al. 2020 Table 5,$B_{now}$,1957836
+longline,yellowfin,r,0.57,Intrinsic growth rate,From FishBase: 0.95 CL 0.37-0.85,$r$,NA
+longline,yellowfin,A_MPA,NA,Area of proposed MSP scenario (sq. km),NA,$A_{MPA}$,NA
+longline,yellowfin,A_HR,NA,Mean home range size of yellowfin (km),NA,$A_{HR}$,NA
+longline,yellowfin,base_theta,NA,Within-country fish movement,Calculated ratio of reserve size to fish home range size (value 0-1),$\theta$,NA
+longline,yellowfin,beta,1.3,Commonly used cost functions that assume increasing units of effort are increasingly costly to apply,Costello et al. 2016,$\beta$,NA
+longline,yellowfin,p,NA,Average price of yellowfin tuna (USD per mt),NA,$p$,NA
+longline,yellowfin,E,NA,Total Allocated Effort (days) in a year,NA,$\bar{E}$,NA
+longline,yellowfin,E_nonPNA,NA,NA,NA,$\bar{E}_{nonPNA}$,NA
+longline,yellowfin,q,NA,Catchability coefficient,NA,$q_{i}$,NA
+longline,yellowfin,patch_area,NA,Area of each patch ($km^2$),Marine Conservation Institute (2022); manual calculation for non-PNA patch using the sf R package,$a_{i}$,NA
+longline,yellowfin,c,NA,Estimated cost parameter that represents the opportunity cost of fishing,NA,$c$,NA
+longline,yellowfin,f,NA,Proportions of tuna biomass in model patches,Calculated from projections of tuna biomass from Bell et al. 2021,$f_{i}$,NA
+longline,yellowfin,R_0,NA,Current level of MPA coverage as proportion of 2015-2022 mean biomass within the boundaries of existing MPAs,Bell et al. (2021); Marine Conservation Institute (2022),$R_{0}$,NA
+longline,yellowfin,R_i_4.5,NA,Proportion of EEZ within existing and proposed protected areas,Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i, 4.5}$",NA
+longline,yellowfin,R_i_8.5,NA,Proportion of RCP 8.5 biomass within a patch that is covered by existing and proposed protected areas,Bell et al. (2021); Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i, 8.5}$",NA
+longline,yellowfin,R_i_hist,NA,Proportion of historical biomass (1980-2010 average) within a patch that is covered by existing and proposed protected areas,Bell et al. (2021); Marine Conservation Institute (2022); Blue Prosperity Micronesia,"$R_{i,hist}$",NA
