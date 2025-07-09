@@ -34,6 +34,9 @@ of 30x30" in prep for PNAS.
     figures.
 -   `functions/`: Contains model function scripts.
 -   `model-outputs/`: Contains the model outputs for the main model run
-    (`hs_and_pna_incremental_protection_20250627.csv`) and supporting
-    analyses.
+    (`hs_and_pna_incremental_protection.csv`) and supporting
+    analyses. These is not tracked with git due to their file size.
 -   `figures/`: Contains the figures generated from the code.
+
+# Running the model
+The model output files are too large to track on git, so they are included in the .gitignore file. To run the primary analysis and save the output to your local machine, run `scripts/02_model/01_run_hs_closure_incremental_protection.R` which will to generate `hs_and_pna_incremental_protection.csv` in the `model_outputs` folder. With that file generated, you can run the code in `scripts/03_figures` to build the figures in the manuscript.
