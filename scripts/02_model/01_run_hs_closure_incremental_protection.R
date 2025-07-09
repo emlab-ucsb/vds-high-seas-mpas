@@ -6,10 +6,12 @@
 ## Run model in the following iterations:
 ## All combinations of 0-30% protection in the EEZs of 
 ## the PNA and 0-100% protection in the high seas
-## (in 1% increments).
+## (in 1% increments, n = 6,262 model runs).
 ## ::::::::::::::::::::::::::::::::::::::::::
 ## Notes:
-##   
+## Model takes ~2 hours to run (not optimized). 
+## The output file is saved in model_outputs 
+## folder and is ignored by git due to its size.
 ## ::::::::::::::::::::::::::::::::::::::::::
 
 #### Setup ####
@@ -20,10 +22,10 @@ library(here)
 source(here("scripts", "02_model", "00_model_setup.R"))
 
 #### Run model if desired or load model output ####
-# 6,262 model runs, takes ~2 hours (not optimized)
 
 rerun_model <- FALSE
-existing_model_output <- "hs_and_pna_incremental_protection_20250627.csv"
+save <- FALSE
+existing_model_output <- "hs_and_pna_incremental_protection.csv"
 
 if(rerun_model) {
   tictoc::tic()
@@ -120,8 +122,12 @@ if(rerun_model) {
               by = c("scenario_id", "expected_rcp"))
   
   # Save results
-  write_csv(model_output, file.path(dir_tables, paste0("hs_and_pna_incremental_protection_", str_remove_all(Sys.Date(), "-"), ".csv")))
+  if(save) {
+    write_csv(model_output, file.path(dir_tables, "hs_and_pna_incremental_protection.csv"))
+  }
+  
   tictoc::toc()
+  
 } else {
   
   # Read in existing results

@@ -175,7 +175,7 @@ library(doParallel)
 # Whether to save outputs and re-run models
 rerun_model <- FALSE
 run_date <- "20250627"
-base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection_20250627.csv") # Main model results - this is in the main folder
+base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection.csv") # Main model results - this is in the main folder
 
 if(rerun_model) { 
   

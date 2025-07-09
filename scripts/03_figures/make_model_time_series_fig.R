@@ -19,7 +19,7 @@ source(here("scripts", "02_model", "00_model_setup.R"))
 #### Load and process data ####
 
 # Read in model output
-model_output <- read_csv(file.path(dir_tables, "hs_and_pna_incremental_protection_20250627.csv"))
+model_output <- read_csv(file.path(dir_tables, "hs_and_pna_incremental_protection.csv"))
 
 # Choose scenarios to plot
 # Both RCPS:

@@ -18,11 +18,10 @@ library(ggh4x)        # For facet_wrap2() function allowing x and y axes to all 
 library(egg)          # For ggarrange function to arrange plots (does spacing a little bit better than {ggpubr})
 
 # Set directories, load libraries, read in model parameters
-source(here("scripts", "02_model", "00_model_setup_params.R"))
-source(here("scripts", "02_model", "00_model_setup_paper.R"))
+source(here("scripts", "02_model", "00_model_setup.R"))
 
 # Load model output
-existing_model_output <- "hs_and_pna_incremental_protection_20250627.csv"
+existing_model_output <- "hs_and_pna_incremental_protection.csv"
 model_output <- read_csv(file.path(dir_tables, existing_model_output))
 
 # Stock biomass at the end of the simulation

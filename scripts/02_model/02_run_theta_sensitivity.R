@@ -20,7 +20,7 @@ source(file.path(here::here(), "scripts", "02_model", "00_model_setup.R"))
 # Whether to save outputs and re-run models
 rerun_model <- FALSE
 existing_model_output <- "hs_and_pna_incremental_protection_theta_sens_20250627.csv" # This is the theta sensitivity analysis - in the theta-sensitivity folder
-base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection_20250627.csv") # This is the main "base case" model output - in the main folder
+base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection.csv") # This is the main "base case" model output - in the main folder
 
 ###
 # Model setup 
