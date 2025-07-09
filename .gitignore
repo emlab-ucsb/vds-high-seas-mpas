@@ -34,8 +34,6 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 .DS_Store
-# Ignore large .tiffs in figures folder
-figures/*.tiff
 # Ignore raw GFW data
 data/processed/gfw_effort_by_ssvid/
 # Ignore large model output files
