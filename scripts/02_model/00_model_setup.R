@@ -224,8 +224,8 @@ nonPNA_E <- effort_pres_df %>%
   filter(year == 2022 & iso_ter1 == "HS") %>% 
   pull(scaled_effort)
 
-# Read in relative EEZ size for use in allocation rule, and total EEZ size for q scaling
-rel_area <- read.csv(file.path(dir_processed_data, "relative_area_20231015.csv"))
+# Read in relative EEZ size and total EEZ size for q scaling
+rel_area <- read.csv(file.path(dir_processed_data, "relative_area.csv"))
 
 area_km <- rel_area %>% 
   dplyr::select(iso_ter1, area_km2) %>% 
@@ -239,12 +239,12 @@ EEZi <- rel_area %>%
   arrange(iso_ter1 == "HS") %>%
   deframe()
 
-EEZi_noHS <- rel_area %>% 
-  filter(iso_ter1 != "HS") %>% 
-  mutate(prop_area = area_km2 / sum(area_km2)) %>% 
-  dplyr::select(iso_ter1, prop_area) %>% 
-  arrange(iso_ter1) %>%
-  deframe()
+# EEZi_noHS <- rel_area %>% 
+#   filter(iso_ter1 != "HS") %>% 
+#   mutate(prop_area = area_km2 / sum(area_km2)) %>% 
+#   dplyr::select(iso_ter1, prop_area) %>% 
+#   arrange(iso_ter1) %>%
+#   deframe()
 
 # Calculate q using basic economic mathematics with scalars
 pt_curve <- function(biomass, n) { # Pella-Tomlinson curve

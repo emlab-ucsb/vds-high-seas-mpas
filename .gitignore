@@ -39,4 +39,9 @@ data/processed/gfw_effort_by_ssvid/
 # Ignore large model output files (all .csvs within model-outputs)
 model-outputs/**/*.csv
 # Temp ignore
-scripts/01_setup/
+scripts/01_setup/05*
+scripts/01_setup/06*
+scripts/01_setup/07*
+scripts/01_setup/08*
+scripts/01_setup/09*
+scripts/01_setup/10*
