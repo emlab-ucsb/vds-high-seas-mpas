@@ -35,7 +35,7 @@ po/*~
 rsconnect/
 .DS_Store
 # Ignore raw GFW data
-data/processed/gfw_effort_by_ssvid/
+data/raw/gfw_effort_by_ssvid/
 # Ignore large model output files (all .csvs within model-outputs)
 model-outputs/**/*.csv
 # Temp ignore

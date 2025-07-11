@@ -1,0 +1,243 @@
+---
+title: "Vessel days PNA revised"
+author: "Jason Flower, Lennon Thomas, and Echelle Burns"
+output: html_document
+---
+
+Note that this script uses the `bigrquery` package to access Global Fishing Watch (GFW) tables that are stored on Google BigQuery. This pipeline requires special access permissions to run, and is thus not reproducible by most users. The outputs of this script used to run the rest of the analysis were generated on 2023-09-08 and are not tracked with git because they are too large. Those data files are processed in the `process_effort_data.R` script and the output is saved in `data/processed`.
+
+Also note that longline data is pulled in the query, but not used in the analysis.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+library(dplyr)
+library(sf)
+library(readr)
+library(raster)
+library(tmap)
+library(ggplot2)
+library(bigrquery)
+
+source(here::here("scripts/directories.R"))
+
+#emlab billing account
+billing <- "emlab-gcp"
+```
+
+# Get PNA area borders
+
+```{r}
+# borders <- st_read(file.path(project_path, "processed_data/pna_eezs_and_hs_pockets.gpkg"))
+borders <- st_read(file.path(dir_processed_data, "pna_eezs_and_patch_10.gpkg")) 
+
+#this gets some, but need parts that cross antimeridian
+borders_outside1 <- borders %>% 
+  filter(iso_ter1 != "HS" & geoname != "Tuvaluan Exclusive Economic Zone" & geoname != "Kiribati Exclusive Economic Zone (Gilbert Islands)") %>% 
+  st_cast(to = "MULTILINESTRING") %>% 
+  st_cast(to = "LINESTRING") %>% 
+  #get lengths of each line
+  mutate(line_length = st_length(.)) %>% 
+  group_by(geoname, iso_ter1, iso_sov1) %>% 
+  #keep the max length line
+  slice_max(line_length, n = 1) %>% 
+  st_cast(to = "POLYGON") %>% 
+  dplyr::select(-line_length)
+
+#get pieces of EEZ for Tuvalu and Kiribati that span antimeridian
+borders_outside2 <- borders %>% 
+  filter(geoname == "Tuvaluan Exclusive Economic Zone" | geoname == "Kiribati Exclusive Economic Zone (Gilbert Islands)") %>% 
+  st_cast(to = "MULTILINESTRING") %>% 
+  st_cast(to = "LINESTRING") %>% 
+  #get lengths of each line
+  mutate(line_length = st_length(.)) %>% 
+  group_by(geoname, iso_ter1, iso_sov1) %>% 
+  #keep the max length line
+  slice_max(line_length, n = 2) %>% 
+  ungroup() %>% 
+  st_cast(to = "POLYGON") %>% 
+  group_by(geoname, iso_ter1, iso_sov1) %>% 
+  summarise(geom = st_union(geom)) %>% 
+  ungroup()
+
+#put everything together
+borders_outside <- bind_rows(borders_outside1,
+                             borders_outside2, 
+                             borders %>% filter(iso_ter1 == "HS"))
+
+plot(borders_outside["geoname"], key.pos = 4, pal = hcl.colors(n = nrow(borders), "Spectral"), key.width = lcm(12))
+```
+
+# Query
+
+Get gridded fishing effort, flag state, year, and grid cell from 2017-2022, using 0.1 x 0.1 degree grid cells. For the PNA area. 
+
+For each cell and year there should be a value for fishing effort days per flag for the longline and purse seine fleets.  
+
+This is a modified version of one by Sara Orofino: https://github.com/emlab-ucsb/gfw-portfolio/blob/master/jason-gfw-queries/fsm_fishing_activity_2017_2021.Rmd
+
+NOTE: We added a length_factor column, but as written in the query, those factors only apply to the purse seine fleet as the longline fleet uses different length factors. In lieu of re-running the query, we correct the length factor column in the data processing below.
+
+```{r}
+# # No need to run this query data is already saved in gdrive in PAE_calc folder
+# effort_query <- c("#standardSQL
+# WITH
+# ####################################################
+# # Get list of active longline and purse seine fishing vessels. Using the vessel identity database rather than the fishing vessel database because we need vessel length which is not available in the fishing database.
+# 
+#  fishing_vessels AS (
+#   SELECT
+#     ssvid,
+#     best.best_flag AS flag,
+#     best.best_vessel_class AS gear,
+#     best.best_length_m AS length_m,
+#     CASE
+#       WHEN best.best_length_m < 50 THEN 0.5
+#       WHEN best.best_length_m > 80 THEN 1.5
+#     ELSE
+#     1
+#   END
+#     AS length_factor
+#   FROM
+#     `world-fishing-827.gfw_research.vi_ssvid_v20230101`
+#   WHERE
+#     on_fishing_list_best
+#     AND activity.overlap_hours < 24*3
+#     AND activity.active_hours > 24
+#     AND NOT activity.offsetting
+#     AND best.best_vessel_class IN( 'drifting_longlines',
+#       'set_longlines',
+#       'purse_seines',
+#       'tuna_purse_seines',
+#       'other_purse_seines' ) ),
+# 
+# #####################################################
+# 
+# # This subquery identifies good vessel position segments
+# 
+#   good_segments AS (
+#   SELECT
+#     seg_id
+#   FROM
+#     `world-fishing-827.pipe_production_v20201001.research_segs`
+#   WHERE
+#     good_seg
+#     AND positions > 10
+#     AND NOT overlapping_and_short
+# ),
+# 
+# #####################################################
+# # AIS positions 2017-2022
+# 
+#   ais_positions AS (
+#   SELECT *,
+#   FROM(
+#   SELECT
+#       ssvid,
+#       EXTRACT(date FROM timestamp) AS date,
+#       EXTRACT(year FROM timestamp) AS year,
+#       lat,
+#       lon,
+#       hours,
+#       nnet_score,
+#     FROM
+#       `world-fishing-827.pipe_production_v20201001.research_messages`
+#     WHERE _PARTITIONTIME between '2017-01-01' and '2022-12-31'
+#     AND (lat >= -20 AND lat <= 50)
+#     AND (lon >= 100 OR lon <= -120)
+#     AND is_fishing_vessel
+#     AND speed_knots > 0
+#     AND distance_from_shore_m > 24 * 1852
+#     AND seg_id IN (
+#     SELECT
+#       seg_id
+#     FROM
+#       good_segments)
+#   )
+#   JOIN fishing_vessels
+#   USING (ssvid)
+#   ),
+#   #########################
+#   # Calculate fishing hours per vessel per grid cell
+# 
+#   fishing_hours_gridded AS (
+#   SELECT
+#     ssvid,
+#     flag,
+#     length_m,
+#     length_factor,
+#     gear,
+#     date,
+#     year,
+#     lat_bin_center,
+#     lon_bin_center,
+#     ROUND(SUM(fishing_hours), 2) AS fishing_hours,
+#   FROM (
+#     SELECT
+#       ssvid,
+#       flag,
+#       length_m,
+#       length_factor,
+#       gear,
+#       date,
+#       year,
+#       CAST(FLOOR(lat / 0.1) * 0.1 AS NUMERIC) + 0.05 AS lat_bin_center,
+#       CAST(FLOOR(lon / 0.1) * 0.1 AS NUMERIC) + 0.05 AS lon_bin_center,
+#       IF(nnet_score > 0.5, hours, 0) as fishing_hours
+#     FROM
+#       ais_positions
+#      )
+#     GROUP BY 1,2,3,4,5,6,7,8,9
+#   )
+# 
+#   SELECT * FROM fishing_hours_gridded")
+```
+
+```{r run-save, eval=F}
+# this query was run on 2023-2-3 by Jason and is 913.76GB
+# this query was updated to include the expanded non-PNA area on 2023-09-08 by Echelle and is 966.12 GB
+# bq_project_query("emlab-gcp",
+#                  effort_query,
+#                  destination_table = bq_table(project = "emlab-gcp",
+#                                               table = "vds_effort_2017_2022_tenthdegree_20230908",
+#                                               dataset = "gfw_portfolio"),
+#                  use_legacy_sql = FALSE, allowLargeResults = TRUE)
+```
+
+# Save GFW effort data by year
+The full dataset is too large to download in one. 
+
+This has been done and does not need to be done again unless the query is modified. Following section then read in the csv files and summarise.
+
+```{r}
+# query <- c()
+# 
+# for(i in 1:6) {
+# 
+#   yr <- 2016 + i
+# 
+#   query[i] <- paste0("\"#standardSQL
+# WITH
+# 
+# year_subset AS(
+#   SELECT
+#     *
+#   FROM
+#     `emlab-gcp.gfw_portfolio.vds_effort_2017_2022_tenthdegree_20230908`
+#     WHERE date between \'", yr, "-01-01\' and \'", yr, "-12-31\'
+# )
+# 
+# SELECT * FROM year_subset\"") %>%
+#   gsub("\"", "", .)
+# }
+```
+
+```{r}
+# 
+# for (i in 1:6) {
+#   gfw_effort <-  bq_project_query("emlab-gcp", query[i])%>%
+#   bq_table_download(n_max = Inf)
+# 
+#   readr::write_csv(gfw_effort, file.path(dir_processed_data, "gfw_effort_by_ssvid", paste0("gfw_effort_ssvid_", 2016+i, "_20230908.csv")))
+# }
+```
