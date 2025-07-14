@@ -169,7 +169,7 @@ param_table %>%
   list2env(envir = knitr::knit_global()) # Saves each element of list (i.e., parameter) to the environment of the code chunk)
 
 # Read in theta parameter (tuna movement)
-base_theta <- read_csv(file.path(dir_processed_data, "thetas_20240626.csv")) %>%
+base_theta <- read_csv(file.path(dir_processed_data, "thetas.csv")) %>%
   filter(year >= 2017 & year <= 2021) %>%
   dplyr::select(theta) %>%
   deframe() %>%

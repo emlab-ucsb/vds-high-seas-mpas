@@ -42,6 +42,5 @@ model-outputs/**/*.csv
 scripts/01_setup/05*
 scripts/01_setup/06*
 scripts/01_setup/07*
-scripts/01_setup/08*
 scripts/01_setup/09*
 scripts/01_setup/10*
