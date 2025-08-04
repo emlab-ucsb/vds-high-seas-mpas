@@ -38,5 +38,22 @@ of 30x30" in prep for PNAS.
     analyses. These is not tracked with git due to their file size.
 -   `figures/`: Contains the figures generated from the code.
 
+The DAG below shows the relationship between files and scripts.
+
 # Running the model
 The model output files are too large to track on git, so they are included in the .gitignore file. To run the primary analysis and save the output to your local machine, run `scripts/02_model/01_run_hs_closure_incremental_protection.R` which will to generate `hs_and_pna_incremental_protection.csv` in the `model_outputs` folder. With that file generated, you can run the code in `scripts/03_figures` to build the figures in the manuscript.
+
+
+# Reproducibility
+
+## R packages
+
+The repository contains all the data and code required to replicate our findings. It also includes [`renv`](https://rstudio.github.io/renv/articles/renv.html#getting-started) to
+make sure you use the exact same package version we used. To reproduce our current environment,
+use `renv::restore()`. This will use the metadata in our lockfile to install exactly the same version of every package.
+
+## Running the code
+
+The repository is equipped with a `makefile` outlining the relationship between scripts, inputs, and outputs. To rebuild our project from scratch, use the `make` command in your terminal.
+
+![](workflow.png)
