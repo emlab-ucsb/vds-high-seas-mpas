@@ -123,7 +123,7 @@ if(rerun_model) {
   
   # Save results
   if(save) {
-    write_csv(model_output, file.path(dir_tables, "hs_and_pna_incremental_protection.csv"))
+    saveRDS(model_output, file.path(dir_tables, "hs_and_pna_incremental_protection.rds"))
   }
   
   tictoc::toc()
