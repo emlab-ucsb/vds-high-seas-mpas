@@ -16,10 +16,10 @@ all: main_figures output dag
 dag: workflow.png
 main_figures: $(FIGURE)high_seas_map_with_stacked_bars.png $(FIGS)hs_and_pna_mpa_biomass_rev_harv_change_4.5.png $(FIGS)model_time_series_4.5.png
 
-output: $(OUTPUT)hs_and_pna_incremental_protection.csv
+output: $(OUTPUT)hs_and_pna_incremental_protection.rds
 
 ## MODEL OUTPUT ################################################################
-$(OUTPUT)hs_and_pna_incremental_protection.csv: $(MODEL)01_run_hs_closure_incremental_protection.R $(MODEL)00_model_setup.R
+$(OUTPUT)hs_and_pna_incremental_protection.rds: $(MODEL)01_run_hs_closure_incremental_protection.R $(MODEL)00_model_setup.R
 		cd $(<D); Rscript $(<F)
 		
 ## FIGURES #####################################################################
@@ -28,11 +28,11 @@ $(FIGURE)high_seas_map_with_stacked_bars.png: $(FIGURES)make_high_seas_map_fig.R
 		cd $(<D); Rscript $(<F)
 
 # Figure 2
-$(FIGS)hs_and_pna_mpa_biomass_rev_harv_change_4.5.png: $(FIGURES)make_model_raster_fig.R $(OUTPUT)hs_and_pna_incremental_protection.csv $(MODEL)00_model_setup.R
+$(FIGS)hs_and_pna_mpa_biomass_rev_harv_change_4.5.png: $(FIGURES)make_model_raster_fig.R $(OUTPUT)hs_and_pna_incremental_protection.rds $(MODEL)00_model_setup.R
 		cd $(<D); Rscript $(<F)
 
 # Figure 3
-$(FIGS)model_time_series_4.5.png: $(FIGURES)make_model_time_series_fig.R $(OUTPUT)hs_and_pna_incremental_protection.csv $(MODEL)00_model_setup.R
+$(FIGS)model_time_series_4.5.png: $(FIGURES)make_model_time_series_fig.R $(OUTPUT)hs_and_pna_incremental_protection.rds $(MODEL)00_model_setup.R
 		cd $(<D); Rscript $(<F)
 
 # DAG

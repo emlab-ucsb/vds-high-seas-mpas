@@ -175,7 +175,7 @@ library(doParallel)
 # Whether to save outputs and re-run models
 rerun_model <- FALSE
 run_date <- "20250627"
-base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection.csv") # Main model results - this is in the main folder
+base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection.rds") # Main model results - this is in the main folder
 
 if(rerun_model) { 
   
@@ -293,7 +293,7 @@ rev_change <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses"
                        )
 
 # Calculate base case revenues for comparison 
-basecase_output <- read_csv(base_case)
+basecase_output <- readRDS(base_case)
 basecase_revenues <- calculate_revenues(basecase_output)
 
 # Calculate total cumulative PNA revenue
