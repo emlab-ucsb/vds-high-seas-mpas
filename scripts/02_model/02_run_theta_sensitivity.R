@@ -15,11 +15,11 @@
 ###
 
 # Source files
-source(file.path(here::here(), "scripts", "02_model", "00_model_setup.R"))
+source(here::here("scripts", "02_model", "00_model_setup.R"))
 
 # Whether to save outputs and re-run models
 rerun_model <- FALSE
-existing_model_output <- "hs_and_pna_incremental_protection_theta_sens_20250627.csv" # This is the theta sensitivity analysis - in the theta-sensitivity folder
+existing_model_output <- "hs_and_pna_incremental_protection_theta_sens_20250627.rds" # This is the theta sensitivity analysis - in the theta-sensitivity folder
 base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection.rds") # This is the main "base case" model output - in the main folder
 
 ###
@@ -121,11 +121,11 @@ if(rerun_model) {
               by = c("scenario_id", "expected_rcp"))
   
   # Save results
-  write_csv(model_output, file.path(dir_tables, "supporting-analyses", "theta-sensitivity", paste0("hs_and_pna_incremental_protection_theta_sens_", str_remove_all(Sys.Date(), "-"), ".csv")))
+  saveRDS(model_output, file.path(dir_tables, "supporting-analyses", "theta-sensitivity", paste0("hs_and_pna_incremental_protection_theta_sens_", str_remove_all(Sys.Date(), "-"), ".rds")))
 } else {
   
   # Read in existing results
-  model_output <- read_csv(file.path(dir_tables, "supporting-analyses", "theta-sensitivity", existing_model_output))
+  model_output <- readRDS(file.path(dir_tables, "supporting-analyses", "theta-sensitivity", existing_model_output))
   
 }
 

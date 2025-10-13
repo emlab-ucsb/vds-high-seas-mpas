@@ -158,7 +158,7 @@ run_q_sensitivity <- function() {
                   by = c("scenario_id", "expected_rcp")))
       
       # Save results
-      write_csv(model_output, file.path(dir_tables, "supporting-analyses", "q-sensitivity", paste0("hs_and_pna_incremental_protection_q_sens_", str_remove_all(Sys.Date(), "-"), "_q_iteration_", qs, ".csv")))
+      saveRDS(model_output, file.path(dir_tables, "supporting-analyses", "q-sensitivity", paste0("hs_and_pna_incremental_protection_q_sens_", str_remove_all(Sys.Date(), "-"), "_q_iteration_", qs, ".rds")))
 } 
 
 ### 
@@ -253,9 +253,11 @@ R_input <- R0_vec %>%
   arrange(match(iso_ter1, model_patches), .by_group = TRUE) %>% 
   ungroup()
 
-rev_change <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), pattern = run_date, full.names = TRUE), 
+rev_change <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), 
+                                     pattern = paste0(run_date, ".*\\.rds$"), 
+                                     full.names = TRUE), 
                        .f = ~{ 
-                         t_output <- read_csv(.x) 
+                         t_output <- readRDS(.x) 
                          
                          ###
                          # Process revenue results 
@@ -382,7 +384,7 @@ walk(.x = c(".png", ".tiff"),
 #   # Calculate the change
 #   change <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), pattern = run_date, full.names = TRUE), 
 #                    .f = ~{ 
-#                      t_output <- read_csv(.x)
+#                      t_output <- readRDS(.x)
 #                      
 #                      t_output$value_of_interest <- t_output[[element_name]]
 #                      
@@ -519,7 +521,7 @@ walk(.x = c(".png", ".tiff"),
 # # We should look at pi individually, before and after we compare to BAU
 # out <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), pattern = run_date, full.names = TRUE), 
 #               .f = ~{ 
-#                 t_output <- read_csv(.x)
+#                 t_output <- readRDS(.x)
 #                 t_output %>% 
 #                   filter(country != "HS" & expected_rcp == 4.5 & year > 0) %>% 
 #                   distinct(year, pi, PNA_R_target, nonPNA_R_target, q_iteration)
