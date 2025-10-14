@@ -174,7 +174,7 @@ library(doParallel)
 
 # Whether to save outputs and re-run models
 rerun_model <- FALSE
-run_date <- "20250627"
+#run_date <- "20250627"
 base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection.rds") # Main model results - this is in the main folder
 
 if(rerun_model) { 
@@ -254,7 +254,8 @@ R_input <- R0_vec %>%
   ungroup()
 
 rev_change <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), 
-                                     pattern = paste0(run_date, ".*\\.rds$"), 
+                                     pattern = ".rds",
+                                     # pattern = paste0(run_date, ".*\\.rds$"), 
                                      full.names = TRUE), 
                        .f = ~{ 
                          t_output <- readRDS(.x) 
@@ -382,7 +383,7 @@ walk(.x = c(".png", ".tiff"),
 #   f <- match.fun(ifelse(element_name == "pi", "mean", "sum"))
 #   
 #   # Calculate the change
-#   change <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), pattern = run_date, full.names = TRUE), 
+#   change <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), pattern = ".rds", full.names = TRUE), 
 #                    .f = ~{ 
 #                      t_output <- readRDS(.x)
 #                      
@@ -519,7 +520,7 @@ walk(.x = c(".png", ".tiff"),
 # 
 # # The only thing that looks wonky is pi, everything else looks normal
 # # We should look at pi individually, before and after we compare to BAU
-# out <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), pattern = run_date, full.names = TRUE), 
+# out <- map_df(.x = list.files(file.path(dir_tables, "supporting-analyses", "q-sensitivity"), pattern = ".rds", full.names = TRUE), 
 #               .f = ~{ 
 #                 t_output <- readRDS(.x)
 #                 t_output %>% 
