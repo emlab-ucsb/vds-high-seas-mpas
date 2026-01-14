@@ -21,9 +21,9 @@ raster_tuna_distribution <- function(species = "bet",
     file <-
       file.path(
         dir,
-        ifelse(t0[1] > 2011, paste0("RCP", rcp, "/", climate_model[i], "/REF"), "HISTORICAL"),
-        # climate_model[i],
-        # "REF",
+        paste0("RCP", rcp),
+        climate_model[i],
+        "REF",
         "output/output_F0",
         paste0(species, "_", life_stage, ".dym")
       )
