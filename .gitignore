@@ -34,12 +34,13 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 .DS_Store
+# Ignore raw Bell biomass data
+data/raw/bell-et-al-2021-tuna-distributions/
 # Ignore raw GFW data
 data/raw/gfw_effort_by_ssvid/
 # Ignore large model output files (all .csvs within model-outputs)
 model-outputs/**/*.csv
 # Temp ignore
-scripts/01_setup/05*
 scripts/01_setup/06*
 scripts/01_setup/07*
 scripts/01_setup/09*
