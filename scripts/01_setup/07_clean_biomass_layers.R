@@ -1,5 +1,5 @@
 ## ---------------------------
-## Script name: 06b_clean_biomass_polygons.R
+## Script name: 07_clean_biomass_layers.R
 ## Author: Echelle Burns, emLab, UC Santa Barbara
 ## Date: 2024-03-21
 ## Purpose:
