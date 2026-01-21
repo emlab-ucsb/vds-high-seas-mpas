@@ -8,7 +8,7 @@
 ## Notes:
 ##
 ## Inputs: all_bell_tuna_rasters (extracted biomass data from Bell et al. 2021 data layers)
-## Outputs: extrapolated_bell_raster_SPECIES_RCP.tif
+## Outputs: extrapolated_bell_raster_[species]_[rcp].tif
 ##
 ## Biomass layers sourced from Bell et al. 2021 layers
 ## We define current biomass as the 2015-2022 average under RCP 4.5 from Bell et al

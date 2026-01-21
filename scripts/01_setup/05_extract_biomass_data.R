@@ -7,11 +7,14 @@
 #' file outputs associated with Bell et al. 2021
 #' ::::::::::::::::::::::::::::::::::::::::::
 #' Notes:
-#'
+#' 
+#' Inputs: bell-et-al-2021-tuna-distributions (raw SEAPODYM model output files)
 #' Uses 'read_varDYM.R' code written by Inna Senina
 #' to read in the data. The raw data are large and 
 #' are not tracked on git, but were downloaded from
 #' https://osf.io/qa8w4/.
+#'  
+#' Outputs: all_bell_tuna_rasters (extracted biomass data from Bell et al. 2021 data layers)
 #'
 #' The three tuna species included in the data are
 #' processed in this script (SKJ, YFT, BET), though
