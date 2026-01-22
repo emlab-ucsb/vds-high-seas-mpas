@@ -38,8 +38,8 @@ rsconnect/
 data/raw/bell-et-al-2021-tuna-distributions/
 # Ignore raw GFW data
 data/raw/gfw_effort_by_ssvid/
+# Ignore raw MPAtlas data
+data/raw/mpatlas_20201223_clean/
 # Ignore large model output files (all .csvs within model-outputs)
 model-outputs/**/*.csv
-# Temp ignore
-scripts/01_setup/10*
 
