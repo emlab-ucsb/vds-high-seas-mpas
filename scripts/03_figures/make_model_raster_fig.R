@@ -19,7 +19,7 @@ library(egg)          # For ggarrange function to arrange plots (does spacing a 
 source(here("scripts", "02_model", "00_model_setup.R"))
 
 # Load model output
-model_output <- read_csv(file.path(dir_tables, "hs_and_pna_incremental_protection.csv"))
+model_output <- readRDS(file.path(dir_tables, "hs_and_pna_incremental_protection.rds"))
 
 #### Process revenue results ####
 
@@ -226,6 +226,18 @@ plot_raster <- function(variable, rcps) {
                                         face = "bold")) # Add a little space around the facet label
   }
   
+  # Add horizontal dashed line for the "break-even" point.
+  if(variable == "revenue") {
+    # identify the break even spot, where the absolute change in revenue is smallest (it may not be zero in the real data)
+    no_loss <- data |> 
+      filter(PNA_R_target == 0.3) |> 
+      slice_min(abs(disc_rev_change_perc))
+    # Add a horizontal line to the plot
+    p <- p + 
+      geom_hline(data = no_loss, aes(yintercept = HS_R_target),
+                 linetype = "dashed")
+  }
+  
   return(p)
   
 }
@@ -248,13 +260,13 @@ ras <- list(
 
 # Biomass, revenue, and harvest - RCP 8.5
 
-(rasters_8.5 <- egg::ggarrange(plots = list(ras$`8.5`$harvest + labs(y = NULL, x = NULL) + guides(shape = "none"),
+rasters_8.5 <- egg::ggarrange(plots = list(ras$`8.5`$harvest + labs(y = NULL, x = NULL) + guides(shape = "none"),
                                             ras$`8.5`$biomass + labs(x = NULL) + guides(shape = "none"),
                                             ras$`8.5`$revenue + labs(y = NULL) + guides(shape = guide_legend(position = "bottom", 
                                                                                                              ncol = 1))), 
                                ncol = 1, 
                                labels = c("a", "b", "c"))
-)
+
 
 walk(.x = c(".png", ".tiff"),
      ~ggsave(plot = rasters_8.5,
@@ -263,13 +275,13 @@ walk(.x = c(".png", ".tiff"),
 
 # Biomass, revenue, and harvest - RCP 4.5 
 
-(rasters_4.5 <- egg::ggarrange(plots = list(ras$`4.5`$harvest + labs(y = NULL, x = NULL) + guides(shape = "none"),
+rasters_4.5 <- egg::ggarrange(plots = list(ras$`4.5`$harvest + labs(y = NULL, x = NULL) + guides(shape = "none"),
                                             ras$`4.5`$biomass + labs(x = NULL) + guides(shape = "none"),
                                             ras$`4.5`$revenue + labs(y = NULL) + guides(shape = guide_legend(position = "bottom", 
                                                                                                              ncol = 1))), 
                                ncol = 1, 
                                labels = c("a", "b", "c"))
-)
+
 
 walk(.x = c(".png", ".tiff"),
      ~ggsave(plot = rasters_4.5,
@@ -279,7 +291,7 @@ walk(.x = c(".png", ".tiff"),
 
 # Biomass, revenue, and harvest - both RCPs
 
-(rasters_4.5_8.5 <- egg::ggarrange(plots = list(ras$`4.5`$harvest + labs(title = "RCP 4.5", x = NULL, y = NULL) + theme(legend.position = "none") + guides(shape = "none"), 
+rasters_4.5_8.5 <- egg::ggarrange(plots = list(ras$`4.5`$harvest + labs(title = "RCP 4.5", x = NULL, y = NULL) + theme(legend.position = "none") + guides(shape = "none"), 
                                                 ras$`8.5`$harvest + labs(title = "RCP 8.5", x = NULL, y = NULL) + guides(shape = "none"),
                                                 ras$`4.5`$biomass + labs(title = "", x = NULL) + theme(legend.position = "none") + guides(shape = "none"), 
                                                 ras$`8.5`$biomass + labs(title = "", x = NULL, y = NULL) + guides(shape = "none"),
@@ -289,7 +301,7 @@ walk(.x = c(".png", ".tiff"),
                                                 ras$`8.5`$revenue + labs(title = "", y = NULL, x = NULL) + guides(shape = guide_legend(position = "bottom",
                                                                                                                                        ncol = 1))), 
                                    labels = letters[1:6])
-)
+
 
 walk(.x = c(".png", ".tiff"),
      ~ggsave(plot = rasters_4.5_8.5,

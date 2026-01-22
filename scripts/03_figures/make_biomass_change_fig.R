@@ -21,8 +21,8 @@ library(egg)          # For ggarrange function to arrange plots (does spacing a 
 source(here("scripts", "02_model", "00_model_setup.R"))
 
 # Load model output
-existing_model_output <- "hs_and_pna_incremental_protection.csv"
-model_output <- read_csv(file.path(dir_tables, existing_model_output))
+existing_model_output <- "hs_and_pna_incremental_protection.rds"
+model_output <- readRDS(file.path(dir_tables, existing_model_output))
 
 # Stock biomass at the end of the simulation
 biomass_end <- model_output %>% 

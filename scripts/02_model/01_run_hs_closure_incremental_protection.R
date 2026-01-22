@@ -23,9 +23,9 @@ source(here("scripts", "02_model", "00_model_setup.R"))
 
 #### Run model if desired or load model output ####
 
-rerun_model <- FALSE
-save <- FALSE
-existing_model_output <- "hs_and_pna_incremental_protection.csv"
+rerun_model <- TRUE
+save <- TRUE
+existing_model_output <- "hs_and_pna_incremental_protection.rds"
 
 if(rerun_model) {
   tictoc::tic()
@@ -123,7 +123,7 @@ if(rerun_model) {
   
   # Save results
   if(save) {
-    write_csv(model_output, file.path(dir_tables, "hs_and_pna_incremental_protection.csv"))
+    saveRDS(model_output, file.path(dir_tables, "hs_and_pna_incremental_protection.rds"))
   }
   
   tictoc::toc()
@@ -131,6 +131,6 @@ if(rerun_model) {
 } else {
   
   # Read in existing results
-  model_output <- read_csv(file.path(dir_tables, existing_model_output))
+  model_output <- readRDS(file.path(dir_tables, existing_model_output))
   
 }
