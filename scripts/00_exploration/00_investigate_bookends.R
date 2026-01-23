@@ -63,24 +63,27 @@ top_bottom <- purrr::map(.x = unique(pna_eezs_and_patch_10$iso_ter1)[unique(pna_
                              arrange(desc(mean)) %>% 
                              mutate(cum_sum = cumsum(prop_total_area), 
                                     top_values = cum_sum <= 0.30, 
-                                    bottom_values = cum_sum >= 0.70) %>%  
+                                    bottom_values = cum_sum >= 0.70, 
+                                    total_biomass = sum(mean)) %>%  
                              group_by(top_values) %>% 
-                             mutate(top_values_biomass = ifelse(top_values, sum(mean, na.rm = T), NA)) %>% 
+                             mutate(top_values_biomass = ifelse(top_values, sum(mean, na.rm = T), NA), 
+                                    top_values_biomass_prop = ifelse(top_values, sum(mean, na.rm = T)/total_biomass, NA)) %>% 
                              ungroup() %>% 
                              group_by(bottom_values) %>% 
-                             mutate(bottom_values_biomass = ifelse(bottom_values, sum(mean, na.rm = T), NA)) %>% 
+                             mutate(bottom_values_biomass = ifelse(bottom_values, sum(mean, na.rm = T), NA), 
+                                    bottom_values_biomass_prop = ifelse(bottom_values, sum(mean, na.rm = T)/total_biomass, NA)) %>% 
                              ungroup()
                          })
 
 # Convert to rasters of the top and bottom 30%
 top_rasters <- purrr::map(.x = 1:length(top_bottom), 
-                          .f = ~{terra::rast(x = top_bottom[[.x]] %>% dplyr::select(x, y, top_values_biomass), type = "xyz") %>% 
+                          .f = ~{terra::rast(x = top_bottom[[.x]] %>% dplyr::select(x, y, top_values_biomass_prop), type = "xyz") %>% 
                             extend(., bell_data)}) %>% 
   sprc(.) %>%
   merge(.)
 
 bottom_rasters <- purrr::map(.x = 1:length(top_bottom), 
-                             .f = ~{terra::rast(x = top_bottom[[.x]] %>% dplyr::select(x, y, bottom_values_biomass), type = "xyz") %>% 
+                             .f = ~{terra::rast(x = top_bottom[[.x]] %>% dplyr::select(x, y, bottom_values_biomass_prop), type = "xyz") %>% 
                                extend(., bell_data)}) %>% 
   sprc(.) %>%
   merge(.)
@@ -88,11 +91,11 @@ bottom_rasters <- purrr::map(.x = 1:length(top_bottom),
 # Make some pretty plots
 ggplot() + 
   geom_tile(data = top_rasters %>% terra::as.data.frame(., xy = TRUE),
-            mapping = aes(x = x, y = y, fill = top_values_biomass/1000)) + 
+            mapping = aes(x = x, y = y, fill = top_values_biomass_prop)) + 
   geom_sf(data = pna_eezs_and_patch_10, fill = NA, color = "black", linewidth = 0.05) +
-  scale_fill_viridis_c(limits = c(0, NA)) + 
+  scale_fill_viridis_c() + 
   coord_sf() + 
-  labs(fill = "Biomass within 30% of each EEZ (thousands of mt)", 
+  labs(fill = "Proportion of biomass within 30% of each EEZ", 
        title = "30% area coverage using cells with the highest biomass") + 
   theme_void() + 
   theme(legend.position = "bottom", 
@@ -100,12 +103,30 @@ ggplot() +
 
 ggplot() + 
   geom_tile(data = bottom_rasters %>% terra::as.data.frame(., xy = TRUE),
-            mapping = aes(x = x, y = y, fill = bottom_values_biomass/1000)) + 
+            mapping = aes(x = x, y = y, fill = bottom_values_biomass_prop)) + 
   geom_sf(data = pna_eezs_and_patch_10, fill = NA, color = "black", linewidth = 0.05) +
-  scale_fill_viridis_c(limits = c(0, NA)) + 
+  scale_fill_viridis_c() + 
   coord_sf() + 
-  labs(fill = "Biomass within 30% of each EEZ (thousands of mt)", 
+  labs(fill = "Proportion of biomass within 30% of each EEZ", 
        title = "30% area coverage using cells with the lowest biomass") + 
   theme_void() + 
   theme(legend.position = "bottom", 
         legend.title = element_text(vjust = 0.8))
+
+# Check to see what proportion of biomass in the total PNA are in these
+# two scenarios
+top_bottom %>%
+  list_rbind() %>% 
+  filter(!is.na(top_values_biomass)) %>% 
+  distinct(total_biomass, top_values_biomass) %>% 
+  mutate(total_prop = sum(top_values_biomass)/sum(total_biomass)) %>% 
+  distinct(total_prop) %>% 
+  pull(total_prop)
+
+top_bottom %>%
+  list_rbind() %>% 
+  filter(!is.na(bottom_values_biomass)) %>% 
+  distinct(total_biomass, bottom_values_biomass) %>% 
+  mutate(total_prop = sum(bottom_values_biomass)/sum(total_biomass)) %>% 
+  distinct(total_prop) %>% 
+  pull(total_prop)
