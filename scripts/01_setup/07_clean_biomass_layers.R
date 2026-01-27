@@ -126,8 +126,8 @@ metadata <- data.frame(file = c("extrapolated_bell_raster_[species code]_[rcp].t
                        crs = c(paste(crs(extrap)), paste(crs(extrap_mt_updated_res))),
                        biomass_units = c("kg/km^2", "mt"),
                        extent_general = c("model area", "model area"),
-                       extent = c(paste(ext(extrap), "(xmin, xmax, ymin, ymax)"),
-                        paste(ext(extrap_mt_updated_res), "(xmin, xmax, ymin, ymax)")),
+                       extent = c(paste(extent(extrap), "(xmin, xmax, ymin, ymax)"),
+                        paste(extent(extrap_mt_updated_res), "(xmin, xmax, ymin, ymax)")),
                        resolution = c(paste(paste(res(extrap), collapse = "x"), "degrees"),
                                       paste(paste(res(extrap_mt_updated_res), collapse = "x"), "degrees"))
 )
