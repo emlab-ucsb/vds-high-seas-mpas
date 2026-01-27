@@ -70,7 +70,7 @@ mpas_joined <- mpas %>%
 # Save geopackage of existing MPAs
 
 st_write(mpas_joined, 
-         file.path(dir_processed_data, "existing_mpas_in_model_area.gpkg"))
+         file.path(dir_processed_data, "existing_mpas_in_model_area.gpkg"), append = F)
 } else {
   mpas_joined <- st_read(file.path(dir_processed_data, "existing_mpas_in_model_area.gpkg"))
   pna_eezs_and_patch_10 <- st_read(file.path(dir_processed_data,

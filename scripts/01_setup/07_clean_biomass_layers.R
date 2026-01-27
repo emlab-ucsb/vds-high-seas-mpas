@@ -32,7 +32,6 @@ source(here("scripts", "directories.R"))
 sf::sf_use_s2(FALSE) 
 
 # Load in extrapolated bell data 
-
 bell_proc_data_path <- file.path(dir_processed_data, "bell-biomass-rasters-processed")
 
 for(file in list.files(bell_proc_data_path, pattern = "extrapolated_bell_raster_")) { 
@@ -89,7 +88,7 @@ for(i in ls()[grepl("split_mt$", ls())]) {
   update <- eval(as.name(i))
   
   assign(paste0(i, "_wgs84_crs"), (update %>% 
-                                  resample(., planning_grid_4326, method = "ngb")/((res(update)[1]*res(update)[2])/(res(planning_grid_4326)[1]*res(planning_grid_4326)[2]))))
+                                  resample(., planning_grid_4326, method = "ngb")/(prod(res(update))/(prod(res(planning_grid_4326))))))
   # divide by resolution differences because otherwise every cell is higher than it actually should be
 }
 
@@ -102,7 +101,7 @@ centered_template <- raster::raster(xmn = layer_extent[1], xmx = layer_extent[2]
 for(i in ls()[grepl("extrapolated_mt$", ls())]) { 
   assign(paste0(i, "_update_res"), 
          (eval(as.name(i)) %>% 
-            resample(., centered_template, method = "ngb")/((res(update)[1]*res(update)[2])/(res(centered_template)[1]*res(centered_template)[2]))))
+            resample(., centered_template, method = "ngb")/(prod(res(update))/(prod(res(centered_template))))))
   # divide by resolution differences because otherwise every cell is higher than it actually should be
 }
 
@@ -124,9 +123,11 @@ metadata <- data.frame(file = c("extrapolated_bell_raster_[species code]_[rcp].t
                                 "extrapolated_bell_rasters_mt_updated_res_[species code]_[rcp].tif"),
                        echelle_note = c("Raw extrapolated files (note that this is not cropped to remove land)",
                                          "Files converted to mt at the original projection but at a higher resolution"),
-                       #crs = c("geographic - ?", "geographic - ?"),
+                       crs = c(paste(crs(extrap)), paste(crs(extrap_mt_updated_res))),
                        biomass_units = c("kg/km^2", "mt"),
-                       extent = c("model area", "model area"),
+                       extent_general = c("model area", "model area"),
+                       extent = c(paste(ext(extrap), "(xmin, xmax, ymin, ymax)"),
+                        paste(ext(extrap_mt_updated_res), "(xmin, xmax, ymin, ymax)")),
                        resolution = c(paste(paste(res(extrap), collapse = "x"), "degrees"),
                                       paste(paste(res(extrap_mt_updated_res), collapse = "x"), "degrees"))
 )

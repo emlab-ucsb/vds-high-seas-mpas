@@ -145,12 +145,12 @@ R0_vec_8.5 <- R0_vec %>%
 
 # Read in high seas closure R, i.e. the proportion of biomass in the non-PNA patch that is within the high seas
 R_HS_4.5 <- read_csv(file.path(dir_processed_data, 
-                              "displaced_biomass_scenarios_HS_20250130.csv")) %>% 
+                              "displaced_biomass_scenarios_HS.csv")) %>% 
   filter(rcp == 4.5 & species == "skipjack") %>% 
   pull(R_e)
 
 R_HS_8.5 <- read_csv(file.path(dir_processed_data, 
-                               "displaced_biomass_scenarios_HS_20250130.csv")) %>% 
+                               "displaced_biomass_scenarios_HS.csv")) %>% 
   filter(rcp == 8.5 & species == "skipjack") %>% 
   pull(R_e)
 
@@ -176,7 +176,7 @@ base_theta <- read_csv(file.path(dir_processed_data, "thetas.csv")) %>%
   mean()
 
 # Read in data frame of biomass redistribution over time
-fvec <- read_csv(file.path(dir_processed_data, "pna_skj_yft_bet_bell_biomass_projections_20241206.csv")) %>%
+fvec <- read_csv(file.path(dir_processed_data, "pna_skj_yft_bet_bell_biomass_projections.csv")) %>%
   filter(species == params$species) %>%
   dplyr::select(rcp, year, iso_ter1, prop_biomass) %>%
   group_by(year, rcp) %>% 
@@ -193,7 +193,7 @@ fvec_now <- filter(fvec,
   deframe()
 
 # Read in proportional change in biomass to scale carrying capacity with
-K_scalar <- read_csv(file.path(dir_processed_data, "bell_biomass_k_scalar_20241206.csv")) %>%
+K_scalar <- read_csv(file.path(dir_processed_data, "bell_biomass_k_scalar.csv")) %>%
   filter(species == params$species)
 
 # Make vector of current biomass per patch

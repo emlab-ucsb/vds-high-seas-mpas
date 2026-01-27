@@ -120,8 +120,7 @@ R_HS <- biomass_outputs %>%
          scenario_clean = "protect_hs")
 
 # Save
+
 write_csv(R_HS,
           file = file.path(dir_processed_data, 
-                           paste0("displaced_biomass_scenarios_HS_", 
-                                  str_remove_all(Sys.Date(), "-"), 
-                                  ".csv")))
+                           "displaced_biomass_scenarios_HS.csv"))
