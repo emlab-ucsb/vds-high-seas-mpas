@@ -32,7 +32,6 @@ source(here("scripts", "directories.R"))
 sf::sf_use_s2(FALSE) 
 
 # Load in extrapolated bell data 
-
 bell_proc_data_path <- file.path(dir_processed_data, "bell-biomass-rasters-processed")
 
 for(file in list.files(bell_proc_data_path, pattern = "extrapolated_bell_raster_")) { 
@@ -82,14 +81,21 @@ for(i in ls()[grepl("_extrapolated_split$|_extrapolated$", ls())]){
   names(rast_mt) <- names(eval(as.name(i)))
   
   assign(paste0(i, "_mt"), rast_mt)
-} 
+}
 
 # Update resolutions - wgs84
+# Start by finding the areas of cells in the planning grid
+planning_areas <- raster::area(planning_grid_4326)
+
 for(i in ls()[grepl("split_mt$", ls())]) { 
   update <- eval(as.name(i))
+
+  update_areas <- raster::area(update)
+
+  update <- update/update_areas
   
   assign(paste0(i, "_wgs84_crs"), (update %>% 
-                                  resample(., planning_grid_4326, method = "ngb")/((res(update)[1]*res(update)[2])/(res(planning_grid_4326)[1]*res(planning_grid_4326)[2]))))
+                                  resample(., planning_grid_4326, method = "ngb"))*planning_areas)
   # divide by resolution differences because otherwise every cell is higher than it actually should be
 }
 
@@ -98,11 +104,17 @@ layer_extent <- extent(bet_pna_biomass_4.5_extrapolated_mt)
 centered_template <- raster::raster(xmn = layer_extent[1], xmx = layer_extent[2],
                                     ymn = layer_extent[3], ymx = layer_extent[4],
                                     crs = 4326, resolution = res(planning_grid_4326), vals = 1)
+centered_template_areas <- raster::area(centered_template)
 
 for(i in ls()[grepl("extrapolated_mt$", ls())]) { 
-  assign(paste0(i, "_update_res"), 
-         (eval(as.name(i)) %>% 
-            resample(., centered_template, method = "ngb")/((res(update)[1]*res(update)[2])/(res(centered_template)[1]*res(centered_template)[2]))))
+  update <- eval(as.name(i))
+
+  update_areas <- raster::area(update)
+
+  update <- update/update_areas
+
+  assign(paste0(i, "_update_res"), (update %>% 
+    resample(., centered_template, method = "ngb"))*centered_template_areas)
   # divide by resolution differences because otherwise every cell is higher than it actually should be
 }
 
@@ -124,9 +136,11 @@ metadata <- data.frame(file = c("extrapolated_bell_raster_[species code]_[rcp].t
                                 "extrapolated_bell_rasters_mt_updated_res_[species code]_[rcp].tif"),
                        echelle_note = c("Raw extrapolated files (note that this is not cropped to remove land)",
                                          "Files converted to mt at the original projection but at a higher resolution"),
-                       #crs = c("geographic - ?", "geographic - ?"),
+                       crs = c(paste(crs(extrap)), paste(crs(extrap_mt_updated_res))),
                        biomass_units = c("kg/km^2", "mt"),
-                       extent = c("model area", "model area"),
+                       extent_general = c("model area", "model area"),
+                       extent = c(paste(extent(extrap), "(xmin, xmax, ymin, ymax)"),
+                        paste(extent(extrap_mt_updated_res), "(xmin, xmax, ymin, ymax)")),
                        resolution = c(paste(paste(res(extrap), collapse = "x"), "degrees"),
                                       paste(paste(res(extrap_mt_updated_res), collapse = "x"), "degrees"))
 )
