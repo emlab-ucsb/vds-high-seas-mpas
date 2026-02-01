@@ -1,14 +1,24 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Script name: investigate_bookends.R
-## Author: Echelle Burns, emLab, UC Santa Barbara
+## Script name: create_biomass_polygons_bookends.R
+## Author: Echelle Burns and Danielle Ferraro, emLab, UC Santa Barbara
 ## Date: 2026-01-22
 ## Purpose:
-## Investigate where the protection would be if we chose to use the
-## minimum and maximum biomass areas to get to our 30% protection
+## Generate bookend MPA scenarios for the PNA:
+## protecting 30% of the area of each EEZ while
+## targeting the areas of minimum/maximum biomass
 ## ::::::::::::::::::::::::::::::::::::::::::
 ## Notes:
 ##
+## Inputs: extrapolated_bell_rasters_mt_updated_res_[species]_[rcp].tif
+## Outputs: displaced_biomass_bookends.csv
+## 
 ## ::::::::::::::::::::::::::::::::::::::::::
+
+#### Setup ####
+
+#### Load data ####
+
+#### [Subheader] ####
 
 #### Setup ###
 
