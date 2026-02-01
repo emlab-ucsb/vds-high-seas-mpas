@@ -167,20 +167,14 @@ displaced_biomass <- bind_rows(top, bottom) |>
 write_csv(displaced_biomass, file.path(dir_processed_data, "displaced_biomass_bookends.csv"))
 
 
-# Check to see what proportion of biomass in the total PNA are in these
+# Check to see what proportion of the PNA's total biomass are in these
 # two scenarios
-top_bottom %>%
-  list_rbind() %>% 
-  filter(!is.na(top_values_biomass)) %>% 
-  distinct(total_biomass, top_values_biomass) %>% 
-  mutate(total_prop = sum(top_values_biomass)/sum(total_biomass)) %>% 
-  distinct(total_prop) %>% 
-  pull(total_prop)
 
-top_bottom %>%
-  list_rbind() %>% 
-  filter(!is.na(bottom_values_biomass)) %>% 
-  distinct(total_biomass, bottom_values_biomass) %>% 
-  mutate(total_prop = sum(bottom_values_biomass)/sum(total_biomass)) %>% 
-  distinct(total_prop) %>% 
-  pull(total_prop)
+displaced_biomass |> 
+  group_by(scenario, species, rcp) |> 
+  summarize(total_displaced = sum(displaced_biomass, na.rm = T),
+            total_displaced_prop = sum(displaced_biomass, na.rm = T)/sum(total_biomass),
+            total_biomass = sum(total_biomass, na.rm = T)) |> 
+  relocate(total_displaced_prop, .after = last_col()) |>
+  ungroup() |> 
+  knitr::kable(digits = 3)
