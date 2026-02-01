@@ -166,43 +166,6 @@ displaced_biomass <- bind_rows(top, bottom) |>
 # Save outputs
 write_csv(displaced_biomass, file.path(dir_processed_data, "displaced_biomass_bookends.csv"))
 
-# # Convert to rasters of the top and bottom 30%
-# top_rasters <- purrr::map(.x = 1:length(top_bottom), 
-#                           .f = ~{terra::rast(x = top_bottom[[.x]] %>% dplyr::select(x, y, top_values_biomass_prop), type = "xyz") %>% 
-#                             extend(., get(inputs$biomass_layer[.x]))}) %>% 
-#   sprc(.) %>%
-#   merge(.)
-
-# bottom_rasters <- purrr::map(.x = 1:length(top_bottom), 
-#                              .f = ~{terra::rast(x = top_bottom[[.x]] %>% dplyr::select(x, y, bottom_values_biomass_prop), type = "xyz") %>% 
-#                                extend(., bell_data)}) %>% 
-#   sprc(.) %>%
-#   merge(.)
-
-# # Make some pretty plots
-# ggplot() + 
-#   geom_tile(data = top_rasters %>% terra::as.data.frame(., xy = TRUE),
-#             mapping = aes(x = x, y = y, fill = top_values_biomass_prop)) + 
-#   geom_sf(data = pna_eezs_and_patch_10, fill = NA, color = "black", linewidth = 0.05) +
-#   scale_fill_viridis_c() + 
-#   coord_sf() + 
-#   labs(fill = "Proportion of biomass within 30% of each EEZ", 
-#        title = "30% area coverage using cells with the highest biomass") + 
-#   theme_void() + 
-#   theme(legend.position = "bottom", 
-#         legend.title = element_text(vjust = 0.8))
-
-# ggplot() + 
-#   geom_tile(data = bottom_rasters %>% terra::as.data.frame(., xy = TRUE),
-#             mapping = aes(x = x, y = y, fill = bottom_values_biomass_prop)) + 
-#   geom_sf(data = pna_eezs_and_patch_10, fill = NA, color = "black", linewidth = 0.05) +
-#   scale_fill_viridis_c() + 
-#   coord_sf() + 
-#   labs(fill = "Proportion of biomass within 30% of each EEZ", 
-#        title = "30% area coverage using cells with the lowest biomass") + 
-#   theme_void() + 
-#   theme(legend.position = "bottom", 
-#         legend.title = element_text(vjust = 0.8))
 
 # Check to see what proportion of biomass in the total PNA are in these
 # two scenarios
