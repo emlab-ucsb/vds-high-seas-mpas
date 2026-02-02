@@ -1,5 +1,5 @@
 ## ---------------------------
-## Script name: calculate_mpa_percent_expanded.R
+## Script name: calculate_existing_mpa_percent.R
 ## Author: Echelle Burns, emLab, UC Santa Barbara
 ## Date: 2023-03-21
 ## Purpose:
