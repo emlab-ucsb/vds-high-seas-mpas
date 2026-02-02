@@ -243,7 +243,7 @@ if(rerun) {
     mutate(prop_biomass = biomass/sum(biomass))
   
   # Define vector of mean biomass in each patch
-  fvec_mean <- read_csv(file.path(dir_processed_data, "pna_skj_yft_bet_bell_biomass_projections_20241206.csv")) %>%
+  fvec_mean <- read_csv(file.path(dir_processed_data, "pna_skj_yft_bet_bell_biomass_projections.csv")) %>%
     filter(year %in% year_range,
            species == "skipjack",
            rcp == 4.5) %>%

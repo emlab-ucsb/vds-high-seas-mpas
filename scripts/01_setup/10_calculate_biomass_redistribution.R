@@ -16,8 +16,8 @@
 ## Notes:
 ##
 ## Inputs: extrapolated_bell_rasters_mt_updated_res_[species]_[rcp].tif
-## Outputs: pna_skj_yft_bet_bell_biomass_projections_[date].csv
-##          bell_biomass_k_scalar_[date].csv
+## Outputs: pna_skj_yft_bet_bell_biomass_projections.csv
+##          bell_biomass_k_scalar.csv
 ##
 ## Biomass layers from Bell et al. 2021 were cleaned and extrapolated to
 ## the entire study area using idw extrapolation.
@@ -31,7 +31,6 @@ library(sf)
 library(raster)
 library(tidyverse)
 library(ggpubr)
-#library(ggh4x) # for facetted_pos_scales
 
 # Source setup script
 source(here("scripts", "directories.R"))
@@ -60,7 +59,6 @@ pna_eezs_and_patch_10 <- st_read(file.path(dir_processed_data, "pna_eezs_and_pat
 #### Process biomass distribution data ####
 
 rerun <- FALSE
-existing_data <- "pnas_biomass_projections_20241206.csv"
 
 if(rerun) {
 
@@ -126,7 +124,7 @@ pna_biomass_projections %>%
 ## of monthly classifications
 
 # ENSO data
-enso <- read.delim(file.path(bpc_path, "data", "FSM", "oni_data.txt"), 
+enso <- read.delim(file.path(dir_raw_data, "oni_data.txt"), 
                    header = FALSE, skip = 1) %>% 
   slice( - c(74:nrow(.))) %>% 
   mutate(V1 = gsub(" ", "/t", str_squish(V1))) %>% 
@@ -182,7 +180,7 @@ pna_biomass_projections <- pna_biomass_projections %>%
 # # SKJ
 # ggplot(filter(pna_biomass_projections, species == "skipjack"), 
 #        aes(x = year, y = biomass_mt, color = iso_ter1)) +
-#   geom_line(size = 0.75) +
+#   geom_line(linewidth = 0.75) +
 #   scale_color_manual(values = pal) +
 #   labs(x = "Year",
 #        y = "Skipjack biomass (mt)",
@@ -233,10 +231,10 @@ pna_biomass_projections <- pna_biomass_projections %>%
   dplyr::select(year, rcp, iso_ter1, biomass_mt, prop_biomass, species, enso)
 
 write_csv(pna_biomass_projections, 
-          file.path(dir_processed_data, paste0("pna_skj_yft_bet_bell_biomass_projections_", str_remove_all(Sys.Date(), "-"), ".csv")))
+          file.path(dir_processed_data, "pna_skj_yft_bet_bell_biomass_projections.csv"))
 
 } else {
-  pna_biomass_projections <- read_csv(file.path(dir_processed_data, "pna_skj_yft_bet_bell_biomass_projections_20241206.csv"))
+  pna_biomass_projections <- read_csv(file.path(dir_processed_data, "pna_skj_yft_bet_bell_biomass_projections.csv"))
 }
 
 #### Make distribution figures ####
@@ -325,7 +323,7 @@ maps_and_bars <- ggpubr::ggarrange(maps, bars, nrow = 1, widths = c(1, 0.4))
 # Having some issues in the outputs with visual artefacts in the raster layer
 # Also the arrangement is not very beautiful...
 walk(.x = c(".png", ".tiff"),
-     ~ggsave(file.path(dir_figures, paste0("skj_pna_distr_2023_", str_remove_all(Sys.Date(), "-"), .x)),
+     ~ggsave(file.path(dir_figures, paste0("skj_pna_distr_2023", .x)),
              bg = "white", height = 9, width = 7))
 
 # Try another way
@@ -342,7 +340,7 @@ panel_b <- ggpubr::ggarrange(raster_map_plots[[2]] + labs(title = "RCP 8.5"),
 panels_all <- ggpubr::ggarrange(panel_a, panel_b, nrow = 2)
 
 walk(.x = c(".png", ".tiff"),
-    ~ggsave(file.path(dir_figures, paste0("skj_pna_distr_2023_", str_remove_all(Sys.Date(), "-"), .x)), 
+    ~ggsave(file.path(dir_figures, paste0("skj_pna_distr_2023", .x)), 
             panels_all,
             bg = "white", width = 7, height = 9))
 
@@ -371,7 +369,7 @@ walk(.x = c(".png", ".tiff"),
 
 # Save plot
 walk(.x = c(".png", ".tiff"),
-     ~ggsave(file.path(dir_figures, paste0("skj_pna_distr_time_series_", str_remove_all(Sys.Date(), "-"), .x)), 
+     ~ggsave(file.path(dir_figures, paste0("skj_pna_distr_time_series", .x)), 
        bg = "white", height = 3, width = 6))
 
 #### Process carrying capacity scalar data ####
@@ -381,7 +379,6 @@ walk(.x = c(".png", ".tiff"),
 # The chosen start year is 2023, RCP 4.5
 
 rerun <- FALSE
-existing_data <- "bell_biomass_k_scalar_20241206.csv"
 
 if(rerun) {
 
@@ -418,9 +415,9 @@ k_scalar_data <- bind_rows(historical, projected) %>%
 
 # Save data
 write_csv(k_scalar_data, 
-          file.path(dir_processed_data, paste0("bell_biomass_k_scalar_", str_remove_all(Sys.Date(), "-"), ".csv")))
+          file.path(dir_processed_data, "bell_biomass_k_scalar.csv"))
 } else {
-  k_scalar_data <- read_csv(file.path(dir_processed_data, "bell_biomass_k_scalar_20241206.csv"))
+  k_scalar_data <- read_csv(file.path(dir_processed_data, "bell_biomass_k_scalar.csv"))
 
 }
 
@@ -451,5 +448,5 @@ names(rcp_colors) <- c(4.5, 8.5)
 
 # Save plot
 walk(.x = c(".png", ".tiff"),
-     ~ggsave(file.path(dir_figures, paste0("k_scalar_ts_plot_", str_remove_all(Sys.Date(), "-"), .x)), 
+     ~ggsave(file.path(dir_figures, paste0("k_scalar_ts_plot", .x)), 
              bg = "white", height = 4, width = 6))
