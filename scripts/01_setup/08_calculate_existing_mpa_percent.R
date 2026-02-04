@@ -20,7 +20,7 @@
 ## Inputs: existing_mpas_in_model_area.gpkg
 ##         extrapolated_bell_rasters_mt_updated_res_[species]_[rcp].tif
 ## 
-## Outputs: mpa_percent_[date].csv
+## Outputs: mpa_percent.csv
 ##          
 ## ---------------------------
 
@@ -225,4 +225,4 @@ perc_coverage <- perc_coverage %>%
 
 write_csv(perc_coverage %>% 
             rename(biomass = extrapolated_biomass), 
-          file.path(dir_processed_data, paste0("mpa_percent_", str_remove_all(Sys.Date(), "-"), ".csv")))
+          file.path(dir_processed_data, "mpa_percent.csv"))
