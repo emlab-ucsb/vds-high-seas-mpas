@@ -57,7 +57,7 @@ R_input <- R0_vec %>%
   ungroup()
 
 # Combine with model_output
-basecase_output <- basecase_output %>% 
+basecase_output <- base_case %>% 
   mutate(PNA_R_target = round(PNA_R_target, digits = 5), # silly hidden decimals
          nonPNA_R_target = round(nonPNA_R_target, digits = 5)) %>% 
   filter(PNA_R_target %in% unique(round(R_input$PNA_R_target, digits = 5)) & 
