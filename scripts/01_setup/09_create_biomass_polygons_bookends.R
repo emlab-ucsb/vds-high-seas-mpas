@@ -10,15 +10,10 @@
 ## Notes:
 ##
 ## Inputs: extrapolated_bell_rasters_mt_updated_res_[species]_[rcp].tif
+##         mpa_percent.csv
 ## Outputs: displaced_biomass_bookends.csv
 ## 
 ## ::::::::::::::::::::::::::::::::::::::::::
-
-#### Setup ####
-
-#### Load data ####
-
-#### [Subheader] ####
 
 #### Setup ###
 
@@ -36,8 +31,19 @@ pna_eezs_and_patch_10 <- sf::st_read(file.path(dir_processed_data,
                                                "pna_eezs_and_patch_10.gpkg")) %>% 
   st_shift_longitude()
 
+# Load in the percentage of MPA coverage by EEZ (% area)
+existing_mpa_areas <- read_csv(file.path(dir_processed_data, "mpa_percent.csv")) |> 
+  dplyr::filter(!is.na(eez_area)) |>
+  dplyr::select(iso_ter1, prop_eez_area = eez_area) |> 
+  deframe()
+
+# Load in the geopackage of existing MPA polygons in each EEZ
+existing_mpa_polygons <- sf::st_read(file.path(dir_processed_data,
+                                       "existing_mpas_in_model_area.gpkg")) %>% 
+  st_shift_longitude()
+
 # Define the file path to the processed Bell data
-bell_proc_data_path <- file.path(dir_processed_data, "bell-biomass-rasters-processed")
+bell_proc_data_path <- file.path(dir_processed_data, "bell-biomass-rasters-processed") 
 
 # Load in the files of interest and rename as [species]_pna_biomass_[rcp] as they are read in
 file_list <- list.files(bell_proc_data_path, pattern = "updated_res")
@@ -56,18 +62,30 @@ inputs <- data.frame(biomass_layer = ls(pattern = "pna_biomass")) %>% # Doesn't 
           # Exclude high seas
           expand_grid(country = unique(pna_eezs_and_patch_10$iso_ter1)[unique(pna_eezs_and_patch_10$iso_ter1) != "HS"]) 
 
-# For each patch, grab the top 30% and bottom 30% of biomass
+
+# For each patch, grab the top X% and bottom X% of biomass
+# Here, X = 30% - the % of the EEZ area already protected in MPAs.
+
+mpa_area_target <- 0.3
+
 top_bottom <- purrr::map2(.x = inputs$country,
                           .y = inputs$biomass_layer, 
                           .f = ~{
                            # Filter for the country of interest
                            country <- pna_eezs_and_patch_10 %>% 
                              filter(iso_ter1 == .x)
-                           
-                           # Crop and mask the bell data to that country
+
+                            # Filter for the existing MPA polygons in that country
+                            mpa_polygons <- existing_mpa_polygons %>% 
+                             filter(iso_ter1 == .x)
+                          
+                           # Crop and mask the bell data to that country and inverse mask existing MPAs
                            country_data <- get(.y) %>% 
                              #crop(., country) %>% 
-                             mask(., country, touches = TRUE)
+                             mask(., country, touches = TRUE) %>%
+                             mask(., mpa_polygons, inverse = TRUE, touches = TRUE) %>%
+                             # Keep unique layer names (CHECK IF NEEDED AFTER FIXING RASTERS UPSTREAM)
+                             setNames(., names(get(.y)))
                            
                            # Grab the means of the selected years
                            country_data <- country_data[[years_selected]] %>% 
@@ -80,13 +98,13 @@ top_bottom <- purrr::map2(.x = inputs$country,
                              terra::as.data.frame(., xy = TRUE) %>% 
                              mutate(prop_total_area = area/sum(area))
                            
-                           # Calculate top and bottom values that make up 30% of the EEZ
+                           # Calculate top and bottom values that make up X% of the EEZ
                            output <- terra::as.data.frame(country_data, xy = TRUE) %>% 
                              left_join(., country_cell_areas %>% dplyr::select(-area)) %>% 
                              arrange(desc(mean)) %>% 
                              mutate(cum_sum = cumsum(prop_total_area), 
-                                    top_values = cum_sum <= 0.30, 
-                                    bottom_values = cum_sum >= 0.70, 
+                                    top_values = cum_sum <= (mpa_area_target - existing_mpa_areas[.x]), 
+                                    bottom_values = cum_sum >= (1 - (mpa_area_target - existing_mpa_areas[.x])), 
                                     total_biomass = sum(mean)) %>%  
                              group_by(top_values) %>% 
                              mutate(top_values_biomass = ifelse(top_values, sum(mean, na.rm = T), NA), 
