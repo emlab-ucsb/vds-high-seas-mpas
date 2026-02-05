@@ -92,15 +92,15 @@ R_input_low <- map(.x = seq_len(nrow(nonPNA_R_values)),
 R_input <- bind_rows(R_input_high, R_input_low) |> 
   mutate(rcp = 4.5)
 
-# Run up the model. Took 8 minutes with 10 workers on my laptop.
+# Run the model. Took ~3 minutes with 10 workers on my laptop.
 plan(multisession, workers = 10)
   tictoc::tic()
 
   output <- map(.x = unique(R_input$scenario_id),
                     .f = ~ run_model_now(
                       expanded_grid = data.frame(
-                        scenario = R_input$scenario[R_input$scenario_id == .x],
-                        scenario_clean = R_input$scenario_clean[R_input$scenario_id == .x],
+                        scenario = unique(R_input$scenario[R_input$scenario_id == .x]), # unique() is needed, otherwise we get duplicate rows
+                        scenario_clean = unique(R_input$scenario_clean[R_input$scenario_id == .x]),
                         alpha = alphas,
                         theta = base_theta,
                         trade = TRUE,
