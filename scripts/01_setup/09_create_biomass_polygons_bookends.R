@@ -84,7 +84,7 @@ top_bottom <- purrr::map2(.x = inputs$country,
                              #crop(., country) %>% 
                              mask(., country, touches = TRUE) %>%
                              mask(., mpa_polygons, inverse = TRUE, touches = TRUE) %>%
-                             # Keep unique layer names (CHECK IF NEEDED AFTER FIXING RASTERS UPSTREAM)
+                             # Keep unique layer names - the second mask removes them
                              setNames(., names(get(.y)))
                            
                            # Grab the means of the selected years
@@ -97,22 +97,30 @@ top_bottom <- purrr::map2(.x = inputs$country,
                              mask(., country, touches = TRUE) %>% 
                              terra::as.data.frame(., xy = TRUE) %>% 
                              mutate(prop_total_area = area/sum(area))
-                           
+
+                          # Calculate additional X% area needed to reach 30% protection
+                          # If the country already has >30% protection, then set to 0
+                          addtl_area_for_30 <- if_else(
+                            (mpa_area_target - existing_mpa_areas[.x]) > 0,
+                            (mpa_area_target - existing_mpa_areas[.x]),
+                            0)
+
                            # Calculate top and bottom values that make up X% of the EEZ
                            output <- terra::as.data.frame(country_data, xy = TRUE) %>% 
                              left_join(., country_cell_areas %>% dplyr::select(-area)) %>% 
                              arrange(desc(mean)) %>% 
                              mutate(cum_sum = cumsum(prop_total_area), 
-                                    top_values = cum_sum <= (mpa_area_target - existing_mpa_areas[.x]), 
-                                    bottom_values = cum_sum >= (1 - (mpa_area_target - existing_mpa_areas[.x])), 
+                                    top_values = cum_sum <= addtl_area_for_30, 
+                                    bottom_values = cum_sum >= (1 - addtl_area_for_30), 
                                     total_biomass = sum(mean)) %>%  
                              group_by(top_values) %>% 
-                             mutate(top_values_biomass = ifelse(top_values, sum(mean, na.rm = T), NA), 
-                                    top_values_biomass_prop = ifelse(top_values, sum(mean, na.rm = T)/total_biomass, NA)) %>% 
+                             # Keeping 0s instead of NAs allows us to retain Palau where no additional area is needed
+                             mutate(top_values_biomass = ifelse(top_values, sum(mean, na.rm = T), 0), 
+                                    top_values_biomass_prop = ifelse(top_values, sum(mean, na.rm = T)/total_biomass, 0)) %>% 
                              ungroup() %>% 
                              group_by(bottom_values) %>% 
-                             mutate(bottom_values_biomass = ifelse(bottom_values, sum(mean, na.rm = T), NA), 
-                                    bottom_values_biomass_prop = ifelse(bottom_values, sum(mean, na.rm = T)/total_biomass, NA)) %>% 
+                             mutate(bottom_values_biomass = ifelse(bottom_values, sum(mean, na.rm = T), 0), 
+                                    bottom_values_biomass_prop = ifelse(bottom_values, sum(mean, na.rm = T)/total_biomass, 0)) %>% 
                              ungroup() %>% 
                              mutate(iso_ter1 = .x) %>%
                              select(iso_ter1, everything())
@@ -122,33 +130,27 @@ top_bottom <- purrr::map2(.x = inputs$country,
                               mutate(species = str_extract(.y, "bet|skj|yft"),
                                       rcp = str_extract(.y, "4.5|8.5")) |> 
                               select(species, rcp, everything())
-                         })
+                          })
 
 # Combine outputs
 displaced_biomass_gridded <- top_bottom |> 
-  bind_rows() |>
-  mutate(scenario = case_when(top_values ~ "High biomass",
-                                  bottom_values ~ "Low biomass"),
-          scenario_clean = case_when(top_values ~ "high_biomass",
-                                    bottom_values ~ "low_biomass")) |> 
-  select(scenario, scenario_clean, everything()) |> 
-  # Remove cells that are not in either top or bottom values
-  filter(top_values | bottom_values)
+  bind_rows()
 
 # Inspect maps to validate
 
 # Highest biomass
 displaced_biomass_gridded |> 
   filter(top_values) |> 
-  select(scenario, scenario_clean, species, rcp, iso_ter1, x, y, top_values_biomass_prop) |>
+  select(species, rcp, iso_ter1, x, y, top_values_biomass_prop) |>
   ggplot(data = _) +
   geom_tile(mapping = aes(x = x, y = y, fill = top_values_biomass_prop)) +
   geom_sf(data = pna_eezs_and_patch_10, fill = NA, color = "black", linewidth = 0.05) +
+  geom_sf(data = existing_mpa_polygons, fill = "gray50", alpha = 0.5, linewidth = 0.1) +
   scale_fill_viridis_c() +
   facet_wrap(rcp~species) +
   coord_sf() + 
-  labs(fill = "Proportion of biomass within 30% of each EEZ", 
-       title = "30% area coverage using cells with the highest biomass") + 
+  labs(fill = "Proportion of biomass within additional area to reach 30% of each EEZ", 
+       title = "Adding area to reach 30% MPA coverage using cells with the highest biomass") + 
   theme_void() + 
   theme(legend.position = "bottom", 
         legend.title = element_text(vjust = 0.8))
@@ -156,35 +158,47 @@ displaced_biomass_gridded |>
 # Lowest biomass
 displaced_biomass_gridded |> 
   filter(bottom_values) |> 
-  select(scenario, scenario_clean, species, rcp, iso_ter1, x, y, bottom_values_biomass_prop) |>
+  select(species, rcp, iso_ter1, x, y, bottom_values_biomass_prop) |>
   ggplot(data = _) +
   geom_tile(mapping = aes(x = x, y = y, fill = bottom_values_biomass_prop)) +
   geom_sf(data = pna_eezs_and_patch_10, fill = NA, color = "black", linewidth = 0.05) +
+  geom_sf(data = existing_mpa_polygons, fill = "gray50", alpha = 0.5, linewidth = 0.1) +
   scale_fill_viridis_c() +
   facet_wrap(rcp~species) +
   coord_sf() + 
-  labs(fill = "Proportion of biomass within 30% of each EEZ", 
-       title = "30% area coverage using cells with the lowest biomass") + 
+  labs(fill = "Proportion of biomass within additional area to reach 30% of each EEZ", 
+       title = "Adding area to reach 30% MPA coverage using cells with the lowest biomass") + 
   theme_void() + 
   theme(legend.position = "bottom", 
         legend.title = element_text(vjust = 0.8))
 
 # Wrangle and summarize into the desired output format 
 
-# High biomass data frame
+# High biomass data frame - preserves country data for countries already at target (Palau)
 top <- displaced_biomass_gridded |> 
-  filter(top_values) |> 
   select(-top_values) |>
-  select(scenario, scenario_clean, species, rcp, iso_ter1, total_biomass, starts_with(c("top"))) |> 
+  select(species, rcp, iso_ter1, total_biomass, starts_with(c("top"))) |>
   distinct() |> 
+  group_by(species, rcp, iso_ter1, total_biomass) |>
+  summarize(top_values_biomass = sum(top_values_biomass),
+            top_values_biomass_prop = sum(top_values_biomass_prop)) |>
+  ungroup() |> 
+  mutate(scenario = "High biomass",
+         scenario_clean = "high_biomass") |>
   rename_with(~str_remove(.x, "top_values_"), starts_with("top_"))
-# Low biomass data frame
+
+# Low biomass data frame - preserves country data for countries already at target (Palau)
 bottom <- displaced_biomass_gridded |> 
-  filter(bottom_values) |> 
-  select(-bottom_values) |> 
-  select(scenario, scenario_clean, species, rcp, iso_ter1, total_biomass, starts_with(c("bottom"))) |> 
+  select(-bottom_values) |>
+  select(species, rcp, iso_ter1, total_biomass, starts_with(c("bottom"))) |>
   distinct() |> 
-  rename_with(~str_remove(.x, "bottom_values_"), starts_with("bottom"))
+  group_by(species, rcp, iso_ter1, total_biomass) |>
+  summarize(bottom_values_biomass = sum(bottom_values_biomass),
+            bottom_values_biomass_prop = sum(bottom_values_biomass_prop)) |>
+  ungroup() |> 
+  mutate(scenario = "Low biomass",
+         scenario_clean = "low_biomass") |>
+  rename_with(~str_remove(.x, "bottom_values_"), starts_with("bottom_"))
 
 # Combine summary data
 displaced_biomass <- bind_rows(top, bottom) |> 
@@ -193,7 +207,6 @@ displaced_biomass <- bind_rows(top, bottom) |>
 
 # Save outputs
 write_csv(displaced_biomass, file.path(dir_processed_data, "displaced_biomass_bookends.csv"))
-
 
 # Check to see what proportion of the PNA's total biomass are in these
 # two scenarios
