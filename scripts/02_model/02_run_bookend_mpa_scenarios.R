@@ -33,6 +33,12 @@ bookends_low <- bookends |>
   filter(scenario == "Low biomass" & species == "skj" & rcp == 4.5) |> 
   dplyr::select(scenario, scenario_clean, iso_ter1, displaced_biomass_prop)
 
+# The bookends already consider existing protection in the PNA. Our model function
+# allocate_wrap() uses R0 vectors that also consider existing protection, so to avoid 
+# this, we can set the PNA's R0 values to 0. 
+
+R0_vec_4.5[names(R0_vec_4.5) %in% pna_iso3] <- 0
+
 #### Run model ####
 
  #### Set up protection data frame ####
@@ -42,7 +48,7 @@ bookends_low <- bookends |>
   # in the PNA. We want all combinations of these two closures. We will only use RCP 4.5 
   # for this analysis.
 
-# First define R values for the high seas (non-PNA patch), including existing protection
+# First define R values for the high seas (non-PNA patch)
 
 increments <- 0.01
 
@@ -86,7 +92,7 @@ R_input_low <- map(.x = seq_len(nrow(nonPNA_R_values)),
 R_input <- bind_rows(R_input_high, R_input_low) |> 
   mutate(rcp = 4.5)
 
-# Run up the model. Took 4-8 minutes with 10 workers on my laptop.
+# Run up the model. Took 8 minutes with 10 workers on my laptop.
 plan(multisession, workers = 10)
   tictoc::tic()
 
