@@ -3,7 +3,10 @@
 #' Author: Danielle Ferraro, emLab, UC Santa Barbara
 #' Date: 2026-02-03
 #' Purpose:
-#'
+#' Generate figure showing how predicted changes in VDS revenue
+#' change depending on how much biomass is within a 30% area
+#' closure of the PNA EEZs, and how this interacts with HS 
+#' protection levels. 
 #' ::::::::::::::::::::::::::::::::::::::::::
 #' Notes:
 #'
@@ -182,7 +185,6 @@ plots_absolute_4.5 <- map2(
                                        vjust = 1)
 )
 
-
 #### Process data ####
 
 # Calculate revenues
@@ -217,8 +219,37 @@ rev_change <- revenues_tot %>%
 
 #### Plot ####
 
- rev_change |> 
-  filter(PNA_R_target == 0.3) |>
-  ggplot(aes(x = HS_R_target, y = disc_rev_change_perc, color = scenario_clean)) +
-  geom_line()
+# Ribbon plot
 
+rev_change_ribbon <- rev_change |> 
+  filter(PNA_R_target == 0.3,
+         scenario_clean %in% c("Base case", "High biomass", "Low biomass")) |>
+  select(expected_rcp, HS_R_target, scenario_clean, disc_rev_change_perc) |>
+  pivot_wider(names_from = scenario_clean, values_from = disc_rev_change_perc) |>
+  arrange(expected_rcp, HS_R_target) 
+
+ggplot(rev_change_ribbon, aes(x = HS_R_target)) +
+  geom_ribbon(aes(ymin = `Low biomass`, ymax = `High biomass`, 
+                  fill = "Range between high biomass & low biomass bookend scenarios"),
+              alpha = 0.2, inherit.aes = TRUE) +
+  geom_line(aes(y = `Base case`, color = "Base case scenario")) +
+  scale_fill_manual(values = c("Range between high biomass & low biomass bookend scenarios" = "dodgerblue4")) +
+  scale_color_manual(values = c("Base case scenario" = "black")) +
+  guides(fill = guide_legend(override.aes = list(alpha = 0.2)),
+         color = guide_legend(override.aes = list(linetype = "solid"))) +
+  scale_y_continuous(label = scales::percent) + 
+  scale_x_continuous(label = scales::percent) + 
+  geom_hline(yintercept = 0, linetype = "dashed") + 
+  labs(x = "High seas protection (%)",
+       y = "Change in VDS revenue relative to BAU (%)",
+      fill = NULL,
+    color = NULL) +
+  theme_classic() + 
+  theme(legend.position = "bottom", 
+        legend.title = element_text(vjust = 0.8), 
+        text = element_text(family = "Helvetica"))
+
+# Save 
+walk(.x = c(".png", ".tiff"),
+     ~ggsave(filename = paste0(file.path(dir_figures, "biomass_in_mpa_sensitivity_4.5"), .x), 
+             width = 6.5, height = 4.5, bg = "white", dpi = 400))
