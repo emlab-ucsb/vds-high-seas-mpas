@@ -33,12 +33,6 @@ bookends_low <- bookends |>
   filter(scenario == "low_biomass" & species == "skj" & rcp == 4.5) |> 
   dplyr::select(scenario, scenario_clean, iso_ter1, displaced_biomass_prop)
 
-# The bookends already consider existing protection in the PNA. Our model function
-# allocate_wrap() uses R0 vectors that also consider existing protection, so to avoid 
-# this, we can set the PNA's R0 values to 0. 
-
-R0_vec_4.5[names(R0_vec_4.5) %in% pna_iso3] <- 0
-
 #### Run model ####
 
  #### Set up protection data frame ####
