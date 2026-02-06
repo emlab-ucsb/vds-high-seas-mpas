@@ -1,4 +1,4 @@
-species,rcp,iso_ter1,total_biomass,displaced_biomass,displaced_biomass_prop,scenario,scenario_clean
+species,rcp,iso_ter1,total_biomass,displaced_biomass,displaced_biomass_prop,scenario_clean,scenario
 bet,4.5,FSM,96774.72264638543,31060.154838055372,0.3209531785645007,High biomass,high_biomass
 bet,4.5,KIR,103258.6104683429,24953.473338246346,0.2416599761033643,High biomass,high_biomass
 bet,4.5,MHL,56046.08714103699,19191.213034808636,0.34241842765071134,High biomass,high_biomass

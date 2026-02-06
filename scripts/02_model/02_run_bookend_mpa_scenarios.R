@@ -26,11 +26,11 @@ bookends <- read_csv(here(dir_processed_data, "displaced_biomass_bookends.csv"))
 
 # Separate high and low biomass scenarios
 bookends_high <- bookends |> 
-  filter(scenario == "High biomass" & species == "skj" & rcp == 4.5) |> 
+  filter(scenario == "high_biomass" & species == "skj" & rcp == 4.5) |> 
   dplyr::select(scenario, scenario_clean, iso_ter1, displaced_biomass_prop)
 
 bookends_low <- bookends |> 
-  filter(scenario == "Low biomass" & species == "skj" & rcp == 4.5) |> 
+  filter(scenario == "low_biomass" & species == "skj" & rcp == 4.5) |> 
   dplyr::select(scenario, scenario_clean, iso_ter1, displaced_biomass_prop)
 
 # The bookends already consider existing protection in the PNA. Our model function

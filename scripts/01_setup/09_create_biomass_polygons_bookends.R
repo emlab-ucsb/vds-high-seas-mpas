@@ -183,8 +183,8 @@ top <- displaced_biomass_gridded |>
   summarize(top_values_biomass = sum(top_values_biomass),
             top_values_biomass_prop = sum(top_values_biomass_prop)) |>
   ungroup() |> 
-  mutate(scenario = "High biomass",
-         scenario_clean = "high_biomass") |>
+  mutate(scenario_clean = "High biomass",
+         scenario = "high_biomass") |>
   rename_with(~str_remove(.x, "top_values_"), starts_with("top_"))
 
 # Low biomass data frame - preserves country data for countries already at target (Palau)
@@ -196,8 +196,8 @@ bottom <- displaced_biomass_gridded |>
   summarize(bottom_values_biomass = sum(bottom_values_biomass),
             bottom_values_biomass_prop = sum(bottom_values_biomass_prop)) |>
   ungroup() |> 
-  mutate(scenario = "Low biomass",
-         scenario_clean = "low_biomass") |>
+  mutate(scenario_clean = "Low biomass",
+         scenario = "low_biomass") |>
   rename_with(~str_remove(.x, "bottom_values_"), starts_with("bottom_"))
 
 # Combine summary data
@@ -212,7 +212,7 @@ write_csv(displaced_biomass, file.path(dir_processed_data, "displaced_biomass_bo
 # two scenarios
 
 displaced_biomass |> 
-  group_by(scenario, species, rcp) |> 
+  group_by(scenario_clean, species, rcp) |> 
   summarize(total_displaced = sum(displaced_biomass, na.rm = T),
             total_displaced_prop = sum(displaced_biomass, na.rm = T)/sum(total_biomass),
             total_biomass = sum(total_biomass, na.rm = T)) |> 
