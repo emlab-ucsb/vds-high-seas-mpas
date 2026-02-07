@@ -226,3 +226,15 @@ perc_coverage <- perc_coverage %>%
 write_csv(perc_coverage %>% 
             rename(biomass = extrapolated_biomass), 
           file.path(dir_processed_data, "mpa_percent.csv"))
+
+# Calculate PNA-wide percent coverage of area and biomass in MPAs
+perc_coverage_mpa |> 
+  summarise(total_eez = sum(total_eez), 
+            total_mpa = sum(total_mpa)) |> 
+  mutate(prop_eez = total_mpa/total_eez)
+
+perc_coverage_biomass |> 
+  group_by(species, rcp) |> 
+  summarise(total_eez = sum(total_eez), 
+            total_mpa = sum(total_mpa)) |> 
+  mutate(prop_eez = total_mpa/total_eez)
