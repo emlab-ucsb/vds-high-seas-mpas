@@ -219,3 +219,18 @@ displaced_biomass |>
   relocate(total_displaced_prop, .after = last_col()) |>
   ungroup() |> 
   knitr::kable(digits = 3)
+
+# Get total displaced biomass by adding those values to the R0 values
+
+# Read in R0 data, containing biomass/effort hidden by existing MPAs in all patches. We are only using displaced biomass.
+R0_vec <- read_csv(file.path(dir_processed_data, "mpa_percent.csv")) |> 
+  filter(species == "skipjack", rcp == 4.5) |> 
+  select(iso_ter1, biomass) |> 
+  deframe()
+
+displaced_biomass |> 
+  mutate(R0 = R0_vec[as.character(iso_ter1)],
+         total_displaced = displaced_biomass + R0) |> 
+  group_by(scenario_clean, species, rcp) |> 
+  summarize(total_displaced = sum(total_displaced, na.rm = T),
+            total_displaced_prop = sum(total_displaced, na.rm = T)/sum(total_biomass))
