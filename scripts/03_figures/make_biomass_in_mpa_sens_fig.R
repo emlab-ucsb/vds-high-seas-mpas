@@ -228,6 +228,10 @@ rev_change_ribbon <- rev_change |>
   pivot_wider(names_from = scenario_clean, values_from = disc_rev_change_perc) |>
   arrange(expected_rcp, HS_R_target) 
 
+# Get the range between the high biomass and low biomass scenarios for the 0% HS closure scenario
+rev_change_ribbon |> 
+  filter(HS_R_target == 0)
+
 ggplot(rev_change_ribbon, aes(x = HS_R_target)) +
   geom_ribbon(aes(ymin = `Low biomass`, ymax = `High biomass`, 
                   fill = "Range between high biomass & low biomass bookend scenarios"),
