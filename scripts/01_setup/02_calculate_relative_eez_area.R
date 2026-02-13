@@ -23,10 +23,10 @@ library(here)
 source(here("scripts", "directories.R"))
 
 # Load data - without high seas
-pna_no_hs <- st_read(file.path(project_path, "data", "processed", "pna_eezs_updated.gpkg"))
+pna_no_hs <- st_read(file.path(dir_processed_data, "pna_eezs_updated.gpkg"))
 
 # Load data - with high seas (patch 10)
-pna_hs <- st_read(file.path(project_path, "data", "processed", "pna_eezs_and_patch_10.gpkg"))
+pna_hs <- st_read(file.path(dir_processed_data, "pna_eezs_and_patch_10.gpkg"))
 
 # Drop geometries, and only care about the areas
 pna_no_hs <- pna_no_hs %>% 
