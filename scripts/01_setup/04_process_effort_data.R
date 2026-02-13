@@ -13,7 +13,7 @@
 ##
 ## The raw GFW data processed in this script are too large to track with git, but the 
 ## processed data output are included in this repository at:
-## data/processed/gfw_pna_vds_days_gear_2017_2022_scaled_20231016.csv
+## data/processed/gfw_pna_vds_days_gear_2017_2022_scaled.csv
 ## ::::::::::::::::::::::::::::::::::::::::::
 
 #### Setup ####
@@ -28,37 +28,13 @@ source(here("scripts", "directories.R"))
 #### Load data ####
 
 # Import 2022 data
-gfw_effort <- read_csv(file.path(dir_raw_data,"gfw_effort_by_ssvid", "gfw_effort_ssvid_2022_20230908.csv"))
+gfw_effort <- read_csv(file.path(dir_processed_data, "gfw_effort_by_ssvid", "gfw_effort_ssvid_2022_20230908.csv"))
 
 #### Process data ####
-
-# Map data for 2022
-
-gfw_effort %>% 
-  dplyr:: group_by(lat_bin_center, lon_bin_center) %>% 
-  summarise(total_effort = sum(fishing_hours, na.rm = TRUE)) %>% 
-  ungroup() %>% 
-  mutate(lon_360 = case_when(lon_bin_center <= 0 ~ lon_bin_center+360, 
-                             TRUE ~ as.numeric(lon_bin_center))) %>% 
-  ggplot() +
-  geom_tile(aes(x = lon_360, y = lat_bin_center, width = 0.1, height = 0.1, fill = total_effort)) +
-  geom_sf(data = st_shift_longitude(borders_outside), fill = NA)
-
-# Effort by gear for 2022
-
-gfw_effort %>% 
-  group_by(gear) %>% 
-  summarise(total_effort = sum(fishing_hours, na.rm = TRUE)) %>% 
-  ungroup() %>% 
-  ggplot() +
-  geom_col(aes(x = gear, y = total_effort)) +
-  labs(x= "Gear type (GFW class)", y = "Apparent fishing effort (hours)")
 
 # Check the spatial joining of EEZ data
 
 # Copying in the same code to generate "borders_outside" from get_effort_data.Rmd
-
-# borders <- st_read(file.path(project_path, "processed_data/pna_eezs_and_hs_pockets.gpkg"))
 borders <- st_read(file.path(dir_processed_data, "pna_eezs_and_patch_10.gpkg")) 
 
 #this gets some, but need parts that cross antimeridian
@@ -95,34 +71,13 @@ borders_outside <- bind_rows(borders_outside1,
                              borders_outside2, 
                              borders %>% filter(iso_ter1 == "HS"))
 
-plot(borders_outside["geoname"], key.pos = 4, pal = hcl.colors(n = nrow(borders), "Spectral"), key.width = lcm(12))
-
-test <- gfw_effort %>%
-  slice(1:1e5) %>% 
-  st_as_sf(coords = c("lon_bin_center", "lat_bin_center"), crs = 4326) %>% 
-  st_join(borders_outside) 
-
-test %>%
-  dplyr::mutate(lon_bin_center = sf::st_coordinates(.)[,1],
-                lat_bin_center = sf::st_coordinates(.)[,2], 
-                .before = 1) %>% 
-  st_drop_geometry() %>%
-  group_by(lat_bin_center, lon_bin_center, iso_sov1) %>% 
-  summarise(total_effort = sum(fishing_hours, na.rm = TRUE)) %>% 
-  ungroup() %>% 
-  mutate(lon_360 = case_when(lon_bin_center <= 0 ~ lon_bin_center+360, 
-                             TRUE ~ as.numeric(lon_bin_center))) %>% 
-  ggplot() +
-  geom_tile(aes(x = lon_360, y = lat_bin_center, width = 0.1, height = 0.1, fill = total_effort, color = iso_sov1)) +
-  geom_sf(data = st_shift_longitude(borders_outside), fill = NA)
-
 # Calculate vessel days for each PNA area
 
 vds_days_table <- tibble()
 yr<-c(2017:2022)
 for (yr in 2017:2022) {
   #import data
-  gfw_effort <- read_csv(file.path(dir_raw_data, "gfw_effort_by_ssvid", paste0("gfw_effort_ssvid_", yr, "_20230908.csv")))
+  gfw_effort <- read_csv(file.path(dir_processed_data, "gfw_effort_by_ssvid", paste0("gfw_effort_ssvid_", yr, "_20230908.csv")))
   
   
   vds_days_table <- gfw_effort %>%
@@ -151,32 +106,6 @@ for (yr in 2017:2022) {
     bind_rows(vds_days_table, .)
   
 }
-
-# Save the VDS days table
-
-# this isn't used anymore because we scale it below
-#write_csv(vds_days_table, file.path(dir_processed_data, "gfw_pna_vds_days_gear_2017_2022_20231016.csv"))
-
-# VDS days by gear
-
-# Almost all effort is by drifting longlines and tuna purse seines (as classified by GFW) but this is mostly driven by the 'NA' category
-
-vds_days_table %>% 
-  group_by(year, gear,geoname, iso_ter1, iso_sov1) %>% 
-  summarise(total_vds_days = sum(total_vds_days)) %>% 
-  ggplot() +
-  geom_col(aes(x = year, y = total_vds_days, fill = gear)) +
-  facet_wrap(~geoname)
-
-# Observed VDS days by PNA area and year
-
-vds_days_table %>% 
-  group_by(year, geoname, iso_ter1, gear, iso_sov1) %>% 
-  summarise(total_vds_days = sum(total_vds_days)) %>% 
-  ungroup() %>% 
-  ggplot() +
-  geom_col(aes(x = year, y = total_vds_days, fill = gear)) +
-  facet_wrap(~iso_ter1)
 
 # Calculate effort relative to TAE ----------------------------------------
 
@@ -254,12 +183,6 @@ PAE_table %>%
   ungroup()
 
 # Guesstimated HS scaled effort
-
-# average_effort_diff<-PAE_table %>%
-#   group_by(year,geartype) %>%
-#   summarise(difference=mean(difference)) %>% 
-#   ungroup()
-
 effort_diff <- PAE_table %>% 
   group_by(year, geartype) %>% 
   summarise(difference = sum(scaled_effort)/sum(observed_effort)) %>% 
@@ -287,5 +210,5 @@ hs_values<-hs_values %>%
 all_effort_table<-bind_rows(PAE_table,hs_values) 
 all_effort_table<-all_effort_table[,c("year", "iso_ter1", "geartype","scaled_effort")]
 
-write.csv(all_effort_table, file.path(dir_processed_data, "gfw_pna_vds_days_gear_2017_2022_scaled_20231016.csv"), row.names = F)
+write.csv(all_effort_table, file.path(dir_processed_data, "gfw_pna_vds_days_gear_2017_2022_scaled.csv"), row.names = F)
 
