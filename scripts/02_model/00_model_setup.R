@@ -214,7 +214,7 @@ Bnow_df <- fvec %>%
   select(iso_ter1, biomass_mt, year)
 
 # Read in recent effort 2017-2022 from scaled GFW data
-effort_pres_df <- read.csv(file.path(dir_processed_data, "gfw_pna_vds_days_gear_2017_2022_scaled_20231016.csv")) %>%
+effort_pres_df <- read.csv(file.path(dir_processed_data, "gfw_pna_vds_days_gear_2017_2022_scaled.csv")) %>%
   filter(grepl(params$fishery, geartype)) %>%
   dplyr::select(year, iso_ter1, scaled_effort) %>%
   arrange(year, iso_ter1 == "HS")

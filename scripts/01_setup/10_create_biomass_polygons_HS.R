@@ -60,7 +60,7 @@ patch_10 <- pna_eezs_and_patch_10 %>%
   mutate(iso_ter1 = "nonPNA") %>% 
   dplyr::select(iso_ter1)
 
-hs <- st_read(file.path(dir_processed_data, "high_seas_20250130.gpkg")) %>% 
+hs <- st_read(file.path(dir_processed_data, "high_seas.gpkg")) %>% 
   st_shift_longitude() %>% 
   mutate(iso_ter1 = "HS")
 

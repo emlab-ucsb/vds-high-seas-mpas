@@ -34,7 +34,7 @@ existing_mpas <- st_read(file.path(dir_processed_data, "existing_mpas_in_model_a
   mutate(title = "Existing MPA")
 
 # Read in HS polygon
-hs <- st_read(file.path(dir_processed_data, "high_seas_20250130.gpkg")) %>% 
+hs <- st_read(file.path(dir_processed_data, "high_seas.gpkg")) %>% 
   st_transform(crs = pna_crs) %>% 
   mutate(iso_sov1 = "HS",
          iso_ter1 = "HS",
