@@ -20,9 +20,6 @@ library(ggplot2)
 library(bigrquery)
 
 source(here::here("scripts/directories.R"))
-
-#emlab billing account
-billing <- "emlab-gcp"
 ```
 
 # Get PNA area borders
@@ -73,8 +70,6 @@ plot(borders_outside["geoname"], key.pos = 4, pal = hcl.colors(n = nrow(borders)
 Get gridded fishing effort, flag state, year, and grid cell from 2017-2022, using 0.1 x 0.1 degree grid cells. For the PNA area. 
 
 For each cell and year there should be a value for fishing effort days per flag for the longline and purse seine fleets.  
-
-This is a modified version of one by Sara Orofino: https://github.com/emlab-ucsb/gfw-portfolio/blob/master/jason-gfw-queries/fsm_fishing_activity_2017_2021.Rmd
 
 NOTE: We added a length_factor column, but as written in the query, those factors only apply to the purse seine fleet as the longline fleet uses different length factors. In lieu of re-running the query, we correct the length factor column in the data processing below.
 
