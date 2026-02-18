@@ -21,7 +21,7 @@ existing_model_output <- "hs_and_pna_incremental_protection_theta_sens.rds" # Th
 model_output <- readRDS(file.path(dir_tables, "supporting-analyses", "theta-sensitivity", existing_model_output))
 
 # Read in base case
-base_case <- file.path(dir_tables, "hs_and_pna_incremental_protection.rds") # This is the main "base case" model output - in the main folder
+base_case <- readRDS(file.path(dir_tables, "hs_and_pna_incremental_protection.rds")) # This is the main "base case" model output - in the main folder
 
 #### Process and plot ####
 
