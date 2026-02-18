@@ -135,7 +135,7 @@ highlight_scenarios <- model_output %>%
 (combined_plot <- ggarrange(plots = list(biomass_abs_change_raster_4.5 + 
                                            labs(x = NULL, y = "\nHigh seas protection (%)") + 
                                            theme(axis.title.y = element_text(hjust = -4)) + # Move y label down so it's centered 
-                                           guides(shape = FALSE), 
+                                           guides(shape = "none"), 
                                          biomass_rel_change_raster_4.5 + 
                                            labs(y = NULL) + 
                                            guides(shape = guide_legend(position = "bottom", ncol = 1))),
