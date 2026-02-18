@@ -5,8 +5,7 @@
 ## Purpose:
 ## 1 - Calculate the percentage of area and current biomass
 ## in each EEZ that is within existing MPAs (R0)
-## 2 - Generate figure of model patches and existing MPAs
-## 3 - Save geopackage of existing MPAs 
+## 2 - Save geopackage of existing MPAs
 ## ---------------------------
 ## Biomass layers sourced from Bell et al. 2021 layers
 ## We define current biomass as the 2015-2022 average  
@@ -77,35 +76,6 @@ st_write(mpas_joined,
                                              "pna_eezs_and_patch_10.gpkg"))
 }
 
-
-# Plot existing MPAs 
-patch_colors <-  RColorBrewer::brewer.pal(10, "Set3")
-
-existing_mpas <- ggplot() + 
-  geom_sf(data = pna_eezs_and_patch_10 %>% st_shift_longitude() %>% 
-            mutate(iso_ter1 = factor(iso_ter1, levels = c("FSM", "HS", "KIR", "MHL", "NRU", "PLW", "PNG", "SLB", "TKL", "TUV"), 
-                                     labels = c("FSM", "nonPNA", "KIR", "MHL", "NRU", "PLW", "PNG", "SLB", "TKL", "TUV"))), 
-          mapping = aes(fill = iso_ter1), color = "black", lwd = 0.1) + 
-  geom_sf(data = mpas_joined %>% st_shift_longitude(), fill = NA, color = "black", lwd = 0.1) + 
-  ggpattern::geom_sf_pattern(data = mpas_joined %>% st_shift_longitude() %>% 
-                               mutate(title = "Existing MPA"), 
-                             pattern = 'stripe', fill = NA, color = NA,
-                             # pattern_fill = "black", 
-                             # pattern_fill = 'black',
-                             # pattern_fill2 = 'black',
-                             mapping = aes(pattern_fill = title),
-                             pattern_spacing = 0.01, 
-                             pattern_density = 0.2, 
-                             pattern_size = 0.1) + 
-  scale_fill_manual(name = "", values = patch_colors, guide = guide_legend(order = 1)) + 
-  ggpattern::scale_pattern_fill_manual(name = "", values = c("Existing MPA" = "black"), 
-                                       guide = guide_legend(order = 2)) + 
-  theme_void(base_size = 12) +
-  theme(panel.border = element_blank())
-
-# ggsave(file.path(dir_figures, "existing_mpas.png"), existing_mpas, 
-#        dpi = 600, bg = "white", width = 8, height = 4, units = "in")
-
 ###
 # EEZ
 ### 
@@ -161,15 +131,6 @@ for(i in ls()[grepl("_extrapolated_split_mt_wgs84_crs$", ls())]) {
   update <- eval(as.name(i))[[years_selected]] %>% calc(mean, na.rm = T)
   assign(i, update)
 }
-
-# Quick plot of data - we have to shift the longitudes of the EEZs and MPAs to match
-# these particular rasters!
-tm_shape(skj_pna_biomass_4.5_extrapolated_split_mt_wgs84_crs) +
-  tm_raster() +
-  tm_shape(st_shift_longitude(pna_eezs_and_patch_10)) + 
-  tm_borders() +
-  tm_shape(st_shift_longitude(mpas_joined)) +
-  tm_fill(fill = "gold", fill_alpha = 0.5)
 
 # Calculate percent coverage
 perc_coverage_biomass <- NULL 
