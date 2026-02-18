@@ -65,7 +65,7 @@ tm_shape(patches_hs_nonPNA) +
   tm_fill("iso_ter1")
 
 # Save in case we ever need this again
-st_write(patches_hs_nonPNA, file.path(dir_processed_data, "pna_eezs_and_disaggr_patch_10.gpkg"))
+st_write(patches_hs_nonPNA, file.path(dir_processed_data, "pna_eezs_and_disaggr_patch_10.gpkg"), append = FALSE)
 
 #### Generate proportion data or read in existing data ####
 
