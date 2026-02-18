@@ -90,7 +90,7 @@ update_geom_defaults("point",
 
 
 update_geom_defaults("line", list(color = "black",
-                                  size = 1))
+                                  linewidth = 1))
 theme_set(startR::ggtheme_plot())
 
 rcp_colors <- viridis::viridis(4)[c(1,3)]
