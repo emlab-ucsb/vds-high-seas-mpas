@@ -24,10 +24,10 @@ source(here("scripts", "directories.R"))
 
 ## Bell data
 # Load in bell et al data - extrapolated data
-for(file in list.files(dir_processed_data, pattern = "extrapolated_bell_rasters_mt_updated_res_skj_")) { 
+for(file in list.files(file.path(dir_processed_data, "bell-biomass-rasters-processed"), pattern = "extrapolated_bell_rasters_mt_updated_res_skj_")) { 
   assign(paste0(str_split(gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file), "_")[[1]][1], "_pna_biomass_", 
                 str_split(gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file), "_")[[1]][2], "_extrapolated"), 
-         raster::stack(file.path(dir_processed_data, file)))
+         raster::stack(file.path(dir_processed_data,  "bell-biomass-rasters-processed", file)))
 }
 
 skj_cropped <- skj_pna_biomass_4.5_extrapolated 
@@ -53,7 +53,6 @@ bell_ud <- mean(raster_cumsum[which(raster_cumsum$year >= 2017 & raster_cumsum$y
 # Get total area from the bell data
 pna_total <- sum(skj_cropped)
 pna_total[pna_total > 0 ] <- 1
-cellStats(pna_total*raster::area(pna_total), sum)
 
 # Calculate theta as the proportion of the 95% "UD" to the total available area
 thetas <- raster_cumsum %>% 
