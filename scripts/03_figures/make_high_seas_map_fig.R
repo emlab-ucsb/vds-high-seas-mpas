@@ -277,7 +277,15 @@ if(rerun) {
 
 #### Make plot ####
 
-# Map code by Echelle
+# Draw WCPFC skipjack assessment area
+assessment_extent <- data.frame(x = c(120, -150, -150, 110, 110, 120),
+                                y = c(50, 50, -20, -20, 20, 20)) %>% 
+  st_as_sf(coords = c("x","y"), crs = 4326) %>% 
+  summarise(geometry = st_combine(geometry)) %>%
+  st_cast(to = "POLYGON") %>%
+  st_shift_longitude()
+
+# Modified map code by Echelle
 high_seas_map <- ggplot() + 
   geom_sf(data = pna_eezs_and_patch_10 %>%
             mutate(group = ifelse(iso_ter1 == "HS", "nonPNA", "PNA")),
@@ -297,30 +305,38 @@ high_seas_map <- ggplot() +
                   aes(label = iso_ter1, geometry = geom),
                   stat = "sf_coordinates", size = 3, 
                   color = "black", bg.color = "white", bg.r = 0.15) + # Adds a white "shadow" around the text
-  scale_pattern_fill_manual(name = NULL, values = c("Existing MPA" = "black"), guide = guide_legend(order = 2)) + 
+  # Add WCPFC assessment area outline
+  geom_sf(data = assessment_extent,
+          aes(color = "WCPFC skipjack assessment area"),
+          fill = NA,  
+          lwd = 0.5, linetype = "dashed") +
+  # Style the plot
+  scale_pattern_fill_manual(name = NULL, values = c("Existing MPA" = "black"), 
+                            guide = guide_legend(order = 2, nrow = 1)) + 
   scale_fill_manual(values = c("nonPNA" = "#88a4be", 
                                "High seas" = "dodgerblue4",
                                "PNA" = "lightyellow2"),
                     labels = c("nonPNA" = "nonPNA EEZs", 
                                "High seas" = "High seas",
                                "PNA" = "PNA EEZs"),
-                    guide = guide_legend(order = 1)) + 
+                    guide = guide_legend(order = 1, nrow = 1, byrow = TRUE)) + 
+  scale_color_manual(name = NULL, values = c("WCPFC skipjack assessment area" = "darkorange1"), 
+                     guide = guide_legend(order = 2, nrow = 1)) +
   scale_x_continuous(breaks = seq(110, 220, by = 10), 
-                     expand = c(0,0)) +
-  scale_y_continuous(expand = c(0,0)) +
+                     expand = expansion(mult = c(0.01, 0.01))) +
+  scale_y_continuous(expand = expansion(mult = c(0.01, 0.01))) +
   labs(fill = NULL,
+       color = NULL,
        x = "Longitude",
        y = "Latitude") + 
   theme(legend.position = "bottom",
+        #legend.box = "vertical",
+        #legend.box.just = "left",
+        #legend.spacing.y = unit(2, "pt"),      # remove vertical gap between rows
         axis.text = element_text(size = 7),
         axis.title = element_text(size = 8),
         axis.line = element_blank(),
-        axis.ticks = element_line(size = 0.1))
-        # plot.margin = margin(t = 0,  # Top margin
-        #                      r = 0,  # Right margin
-        #                      b = 0,  # Bottom margin
-        #                      l = 0)) # Left margin
-
+        axis.ticks = element_line(size = 0.1)) # Add space around map
 
 # Stacked bar plot
 (stacked_prop_plot <- ggplot(prop_data, aes(x = variable, y = proportion, fill = region)) + 
@@ -338,7 +354,7 @@ high_seas_map <- ggplot() +
 )
 
 # Arrange the plots together
-combined_fig <- ggpubr::ggarrange(high_seas_map, stacked_prop_plot, 
+combined_fig <- ggpubr::ggarrange(high_seas_map + theme(legend.position = "none"), stacked_prop_plot, 
                                   ncol = 2, 
                                   labels = "auto",
                                   align = "v",
@@ -346,9 +362,10 @@ combined_fig <- ggpubr::ggarrange(high_seas_map, stacked_prop_plot,
                                   widths = c(1, 0.7))
 
 walk(.x = c(".png", ".tiff"),
-    ~ggsave(paste0(file.path(dir_figures, "high_seas_map_with_stacked_bars"), .x), 
+    ~ggsave(paste0(file.path(dir_figures, "high_seas_map_with_stacked_bars_nolegend"), .x), 
            combined_fig, 
            # 7 in is the max width for PNAS, 3.29 height keeps the 8/4.5 ratio
            bg = "white", width = 7, height = 3.29, units = "in", scale = 1.25))
     
 
+# Currently manually combining legend with figure - will try to get it to work in R
