@@ -66,14 +66,14 @@ highlight_scenarios <- model_output %>%
                      size = 3) +  
     geom_point(data = filter(biomass_change, expected_rcp == 4.5, scenario_id %in% highlight_scenarios),
                aes(x = PNA_R_target, y = HS_R_target, shape = as.factor(scenario_id)), 
-               fill = NA, size = 1.5, stroke = 0.5) +
+               color = "black", fill = "black", size = 2, stroke = 0.5) +
     labs(x = "PNA protection (%)",
          y = "High seas protection (%)",
          fill = "Stock biomass (mt)",
          shape = "MPA scenario") +
-    scale_shape_manual(values = c(0, 1), 
+    scale_shape_manual(values = c(22, 21), 
                        labels = c("PNA 30%, HS 0%", "PNA 30%, HS 100%")) +
-    scale_fill_viridis_c(option = "viridis", direction = -1, begin = 0.2, end = 1, alpha = 0.9) +
+    scale_fill_viridis_c(option = "magma", direction = -1, begin = 0.2, end = 0.85, alpha = 0.9) +
     scale_x_continuous(expand = c(0,0),
                        labels = scales::percent_format(accuracy = 1)) +
     scale_y_continuous(expand = c(0,0),
@@ -90,14 +90,14 @@ highlight_scenarios <- model_output %>%
                      size = 3) +  
     geom_point(data = filter(biomass_change, expected_rcp == 4.5, scenario_id %in% highlight_scenarios),
                aes(x = PNA_R_target, y = HS_R_target, shape = as.factor(scenario_id)), 
-               fill = NA, size = 1.5, stroke = 0.5) +
+               color = "black", fill = "black", size = 2, stroke = 0.5) +
     labs(x = "PNA protection (%)",
          y = "High seas protection (%)",
          fill = "Difference in stock biomass\nrelative to BAU (mt)",
          shape = "MPA scenario") +
-    scale_shape_manual(values = c(0, 1), 
+    scale_shape_manual(values = c(22, 21), 
                        labels = c("PNA 30%, HS 0%", "PNA 30%, HS 100%")) +
-    scale_fill_viridis_c(option = "viridis", direction = -1, begin = 0.2, end = 1, alpha = 0.9) +
+    scale_fill_viridis_c(option = "magma", direction = -1, begin = 0.2, end = 0.85, alpha = 0.9) +
     scale_x_continuous(expand = c(0,0),
                        labels = scales::percent_format(accuracy = 1)) +
     scale_y_continuous(expand = c(0,0),
@@ -114,15 +114,16 @@ highlight_scenarios <- model_output %>%
                      size = 3) +  
     geom_point(data = filter(biomass_change, expected_rcp == 4.5, scenario_id %in% highlight_scenarios),
                aes(x = PNA_R_target, y = HS_R_target, shape = as.factor(scenario_id)),
-               fill = NA, size = 1.5, stroke = 0.5) +
+               color = "black", fill = "black", size = 2, stroke = 0.5) +
     labs(x = "PNA protection (%)",
          y = "High seas protection (%)",
          fill = "Change in stock biomass\nrelative to BAU (%)",
          shape = "MPA scenario") +
-    scale_shape_manual(values = c(0, 1), 
+    scale_shape_manual(values = c(22, 21), 
                        labels = c("PNA 30%, HS 0%", "PNA 30%, HS 100%")) +
     scale_fill_gradient2(labels = scales::percent_format(accuracy = 1), 
-                         breaks = seq(0, 0.40, by = 0.1)) +
+                         breaks = seq(0, 0.40, by = 0.1),
+                         high = "#2C6AA5", mid = "#FFFFE0", low = "#8B1236") +
     scale_x_continuous(expand = c(0,0),
                        labels = scales::percent_format(accuracy = 1)) +
     scale_y_continuous(expand = c(0,0),
