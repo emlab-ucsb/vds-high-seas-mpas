@@ -165,12 +165,13 @@ run_q_sensitivity <- function() {
 # Setup 
 ### 
 
-# Source files
-source(here::here("scripts", "02_model", "00_model_setup.R"))
-
 # Load libraries
 library(foreach)
 library(doParallel)
+library(here)
+
+# Source files
+source(here::here("scripts", "02_model", "00_model_setup.R"))
 
 # Whether to save outputs and re-run models
 rerun_model <- TRUE
@@ -184,7 +185,7 @@ if(rerun_model) {
   registerDoParallel(cluster)
   
   # Run this for groups of closure scenarios
-  foreach(qs = 1:100) %dopar% {
+  foreach(qs = 1:100, .packages = c("here")) %dopar% {
     run_q_sensitivity()
   } 
 
