@@ -124,15 +124,16 @@ ggplot(filter(biomass_change, expected_rcp == 4.5), aes(x = PNA_R_target, y = HS
                    size = 3) +  
   geom_point(data = filter(biomass_change, expected_rcp == 4.5, scenario_id %in% highlight_scenarios),
              aes(x = PNA_R_target, y = HS_R_target, shape = as.factor(scenario_id)),
-             color = "red", fill = NA, size = 1.75, stroke = 0.5) +
-  scale_shape_manual(values = c(0, 1), 
+             fill = "black", size = 2, stroke = 0.5) +
+  scale_shape_manual(values = c(22, 21), 
                      labels = c("PNA 30%, HS 0%", "PNA 30%, HS 100%")) +
   labs(x = "PNA protection (%)",
        y = "High seas protection (%)",
        fill = paste0("Change in PNA biomass\nrelative to BAU (%)"),
        shape = "MPA scenario") +
   scale_fill_gradient2(labels = scales::percent_format(accuracy = 1),
-                       breaks = seq(0, 0.40, by = 0.05)) +
+                       breaks = seq(0, 0.40, by = 0.05),
+                      high = "#2C6AA5", mid = "#FFFFE0", low = "#8B1236") +  
   scale_x_continuous(expand = c(0,0),
                      labels = scales::percent_format(accuracy = 1)) +
   scale_y_continuous(expand = c(0,0),
@@ -197,19 +198,20 @@ plot_raster <- function(variable, rcps) {
     # Highlight scenarios of interest with points
     geom_point(data = filter(data, scenario_id %in% highlight_scenarios),
                aes(x = PNA_R_target, y = HS_R_target, shape = as.factor(scenario_id)),
-               color = "red", fill = NA, size = 1.75, stroke = 0.5) +
+               color = "black", fill = "black", size = 2, stroke = 0.5) +
     # geom_rect(data = filter(data, scenario_id %in% highlight_scenarios),
     #           aes(xmin = PNA_R_target, xmax = PNA_R_target,
     #               ymin = HS_R_target, ymax = HS_R_target),
     #           color = "red", fill = NA) +
-    scale_shape_manual(values = c(0, 1), 
+    scale_shape_manual(values = c(22, 21), 
                        labels = c("PNA 30%, HS 0%", "PNA 30%, HS 100%")) +
     labs(x = "PNA protection (%)",
          y = "High seas protection (%)",
          fill = paste0("Change in ", var_label, "\nrelative to BAU (%)"),
          shape = "MPA scenario") +
     scale_fill_gradient2(labels = scales::percent_format(accuracy = 1),
-                         breaks = fill_breaks) +
+                         breaks = fill_breaks,
+                         high = "#2C6AA5", mid = "#FFFFE0", low = "#8B1236") +
     scale_x_continuous(expand = c(0,0),
                        labels = scales::percent_format(accuracy = 1)) +
     scale_y_continuous(expand = c(0,0),

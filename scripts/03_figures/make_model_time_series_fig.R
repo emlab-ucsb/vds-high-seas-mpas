@@ -150,10 +150,12 @@ plots_absolute_8.5[[2]] <- plots_absolute_8.5[[2]] +
 
 #### Arrange and save plots ####
 
+# Suppress redundant x labels
+
 # 4.5
-(absolute_fig_4.5 <- ggpubr::ggarrange(plots_absolute_4.5[[1]],
-                                       plots_absolute_4.5[[4]],
-                                       plots_absolute_4.5[[3]],
+(absolute_fig_4.5 <- ggpubr::ggarrange(plots_absolute_4.5[[1]] + xlab(NULL),
+                                       plots_absolute_4.5[[4]] + xlab(NULL),
+                                       plots_absolute_4.5[[3]] + xlab(NULL),
                                        plots_absolute_4.5[[2]],
                                        labels = "auto", 
                                        font.label = list(face = "bold.italic"), # To match the fig in SI using egg::ggarrange()
@@ -170,9 +172,9 @@ walk(.x = c(".png", ".tiff"),
 
 
 # 8.5
-(absolute_fig_8.5 <- ggpubr::ggarrange(plots_absolute_8.5[[1]],
-                                       plots_absolute_8.5[[4]],
-                                       plots_absolute_8.5[[3]],
+(absolute_fig_8.5 <- ggpubr::ggarrange(plots_absolute_8.5[[1]] + xlab(NULL),
+                                       plots_absolute_8.5[[4]] + xlab(NULL),
+                                       plots_absolute_8.5[[3]] + xlab(NULL),
                                        plots_absolute_8.5[[2]],
                                        labels = "auto", 
                                        font.label = list(face = "bold.italic"), # To match the fig in SI using egg::ggarrange()
@@ -182,7 +184,6 @@ walk(.x = c(".png", ".tiff"),
                                        legend = "right",
                                        vjust = 1)
 )
-
 walk(.x = c(".png", ".tiff"),
      ~ggsave(plot = absolute_fig_8.5,
              filename = paste0(file.path(dir_figures, "model_time_series_8.5"), .x), 
