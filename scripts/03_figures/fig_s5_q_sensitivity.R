@@ -1,5 +1,5 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Script name: make_q_sens_fig.R
+## Script name: fig_s5_q_sensitivity.R
 ## Author: Echelle Burns, emLab, UC Santa Barbara
 ## Date: 2025-02-20
 ## Purpose:

@@ -1,5 +1,5 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Script name: make_model_raster_fig.R
+## Script name: fig_2_fig_s7_model_rasters.R
 ## Author: Danielle Ferraro, emLab, UC Santa Barbara
 ## Date: 2025-04-01
 ## Purpose:

@@ -1,5 +1,5 @@
 #' ::::::::::::::::::::::::::::::::::::::::::
-#' Script name: make_biomass_in_mpa_sens_fig.R
+#' Script name: fig_s9_biomass_in_mpa_sensitivity.R
 #' Author: Danielle Ferraro, emLab, UC Santa Barbara
 #' Date: 2026-02-03
 #' Purpose:

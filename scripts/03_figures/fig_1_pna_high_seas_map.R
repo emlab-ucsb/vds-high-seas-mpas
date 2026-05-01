@@ -1,5 +1,5 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Script name: make_high_seas_map_fig.R
+## Script name: fig_1_pna_high_seas_map.R
 ## Author: Danielle Ferraro, emLab, UC Santa Barbara
 ## Date: 2025-01-16
 ## Purpose:

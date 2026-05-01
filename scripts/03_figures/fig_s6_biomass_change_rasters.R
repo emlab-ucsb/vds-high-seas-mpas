@@ -1,5 +1,5 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Script name: make_biomass_change_fig.R
+## Script name: fig_s6_biomass_change_rasters.R
 ## Author: Echelle Burns and Danielle Ferraro, emLab, UC Santa Barbara
 ## Date: 2025-03-05
 ## Purpose:

@@ -1,5 +1,5 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Script name: make_theta_sens_fig.R
+## Script name: fig_s4_theta_sensitivity.R
 ## Author: Echelle Burns, emLab, UC Santa Barbara
 ## Date: 2025-02-13
 ## Purpose:
