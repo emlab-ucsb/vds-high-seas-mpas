@@ -1,3 +1,3 @@
-# multi_model_mean_annual_RCP_SPECIES -- raster stack with annual biomass in 1980-2010 (annual mean of monthly data)
-# multi_model_mean_RCP_SPECIES -- raster stack with monthly mean of 4 Earth system models biomass over the period 1980-2010
+# multi_model_mean_annual_RCP_SPECIES -- raster stack with annual biomass in 2011-2055 (annual mean of monthly data)
+# multi_model_mean_RCP_SPECIES -- raster stack with monthly mean of 4 Earth system models biomass over the period 2011-2055
 # multi_model_mean_RCP_SPECIES_YEAR1_YEAR2 -- raster layer with mean of the monthly biomass over the period year1 to year2 
