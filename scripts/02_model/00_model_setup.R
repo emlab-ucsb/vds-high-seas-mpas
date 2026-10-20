@@ -118,7 +118,7 @@ n_patches <- 10
 ### Reserve properties ###
 
 # Read in R0 data, containing biomass/effort hidden by existing MPAs in all patches. We are only using displaced biomass.
-R0_vec <- read_csv(file.path(dir_processed_data, "mpa_percent_20241205.csv")) %>% 
+R0_vec <- read_csv(file.path(dir_processed_data, "mpa_percent.csv")) %>% 
   mutate(effort_norma = eez_area) %>% # we don't have norma effort for all countries, so just make it equal to eez area 
   filter(if(params$displaced_var == "biomass") {species == params$species}
          # if we're looking at biomass, filter for species

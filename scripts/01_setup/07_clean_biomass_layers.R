@@ -88,15 +88,20 @@ for(i in ls()[grepl("_extrapolated_split$|_extrapolated$", ls())]){
 planning_areas <- raster::area(planning_grid_4326)
 
 for(i in ls()[grepl("split_mt$", ls())]) { 
-  update <- eval(as.name(i))
+  original <- eval(as.name(i))
 
-  update_areas <- raster::area(update)
-
-  update <- update/update_areas
+  original_areas <- raster::area(original)
   
-  assign(paste0(i, "_wgs84_crs"), (update %>% 
-                                  resample(., planning_grid_4326, method = "ngb"))*planning_areas)
   # divide by resolution differences because otherwise every cell is higher than it actually should be
+  update <- original/original_areas
+
+  update_out <- (update %>% 
+    resample(., planning_grid_4326, method = "ngb"))*planning_areas
+
+  # Preserve original layer names (years)
+  names(update_out) <- names(original)
+
+  assign(paste0(i, "_wgs84_crs"), update_out)
 }
 
 # Update resolution - but keep centered on pacific
@@ -107,15 +112,20 @@ centered_template <- raster::raster(xmn = layer_extent[1], xmx = layer_extent[2]
 centered_template_areas <- raster::area(centered_template)
 
 for(i in ls()[grepl("extrapolated_mt$", ls())]) { 
-  update <- eval(as.name(i))
+  original <- eval(as.name(i))
 
-  update_areas <- raster::area(update)
+  original_areas <- raster::area(original)
 
-  update <- update/update_areas
-
-  assign(paste0(i, "_update_res"), (update %>% 
-    resample(., centered_template, method = "ngb"))*centered_template_areas)
   # divide by resolution differences because otherwise every cell is higher than it actually should be
+  update <- original/original_areas
+
+  update_out <- (update %>% 
+    resample(., centered_template, method = "ngb"))*centered_template_areas
+
+  # Preserve original layer names (years)
+  names(update_out) <- names(original)
+
+  assign(paste0(i, "_update_res"), update_out)
 }
 
 # Save result - updated res
