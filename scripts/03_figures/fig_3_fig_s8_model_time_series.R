@@ -1,5 +1,5 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Script name: make_time_series_fig.R
+## Script name: fig_3_fig_s8_model_time_series.R
 ## Author: Danielle Ferraro, emLab, UC Santa Barbara
 ## Date: 2025-02-04
 ## Purpose:
@@ -7,7 +7,7 @@
 ## including biomass, effort, harvest, and vessel-day price
 ## ::::::::::::::::::::::::::::::::::::::::::
 ## Notes:
-##   
+## Include both RCPs for supplemental information   
 ## ::::::::::::::::::::::::::::::::::::::::::
 
 #### Setup ####

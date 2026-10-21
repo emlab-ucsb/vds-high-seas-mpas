@@ -60,7 +60,7 @@ patch_10 <- pna_eezs_and_patch_10 %>%
   mutate(iso_ter1 = "nonPNA") %>% 
   dplyr::select(iso_ter1)
 
-hs <- st_read(file.path(dir_processed_data, "high_seas_20250130.gpkg")) %>% 
+hs <- st_read(file.path(dir_processed_data, "high_seas.gpkg")) %>% 
   st_shift_longitude() %>% 
   mutate(iso_ter1 = "HS")
 
@@ -101,10 +101,12 @@ biomass_outputs_rast <- inputs %>%
   mutate(biomass = pmap_dbl(list(rast, bounds, option = "raster"), calc_biomass_in_polygon))
 
 # Check the difference quickly
+## EB flag - is this supposed to be 0 across the board? or what is our threshold?
 biomass_outputs %>% 
   rename(biomass_sf = biomass) %>% 
   left_join(biomass_outputs_rast %>% 
-              rename(biomass_rast = biomass))
+              rename(biomass_rast = biomass)) %>% 
+  mutate(difference = abs(biomass_rast-biomass_sf))
 
 # Get proportion of nonPNA biomass that's in the HS
 R_HS <- biomass_outputs %>% 
@@ -116,7 +118,6 @@ R_HS <- biomass_outputs %>%
                              species_code == "yft" ~ "yellowfin", 
                              species_code == "bet" ~ "bigeye"),
          rcp = as.numeric(str_extract(rast, "4.5|8.5")),
-         scenario = "Protect HS", 
          scenario_clean = "protect_hs")
 
 # Save

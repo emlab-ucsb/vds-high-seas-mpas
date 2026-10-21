@@ -1,5 +1,5 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Script name: make_high_seas_map_fig.R
+## Script name: fig_1_pna_high_seas_map.R
 ## Author: Danielle Ferraro, emLab, UC Santa Barbara
 ## Date: 2025-01-16
 ## Purpose:
@@ -34,7 +34,7 @@ existing_mpas <- st_read(file.path(dir_processed_data, "existing_mpas_in_model_a
   mutate(title = "Existing MPA")
 
 # Read in HS polygon
-hs <- st_read(file.path(dir_processed_data, "high_seas_20250130.gpkg")) %>% 
+hs <- st_read(file.path(dir_processed_data, "high_seas.gpkg")) %>% 
   st_transform(crs = pna_crs) %>% 
   mutate(iso_sov1 = "HS",
          iso_ter1 = "HS",
@@ -65,7 +65,7 @@ tm_shape(patches_hs_nonPNA) +
   tm_fill("iso_ter1")
 
 # Save in case we ever need this again
-st_write(patches_hs_nonPNA, file.path(dir_processed_data, "pna_eezs_and_disaggr_patch_10.gpkg"))
+st_write(patches_hs_nonPNA, file.path(dir_processed_data, "pna_eezs_and_disaggr_patch_10.gpkg"), append = FALSE)
 
 #### Generate proportion data or read in existing data ####
 
