@@ -166,16 +166,17 @@ plot_time_series <- function(rcp, var, var_label) {
          linetype = "Region")
 }
 
-# RCP 4.5 plots
-plots_absolute_4.5 <- map2(
-  .x = unique(plot_data$variable[plot_data$variable %in% vars_to_plot]), 
-  .y = unique(plot_data$variable_label[plot_data$variable %in% vars_to_plot]),
-  ~plot_time_series(rcp = 4.5, var = .x, var_label = .y))
+# Look up the axis label for each variable
+var_labels <- plot_data %>% 
+  distinct(variable, variable_label) %>% 
+  deframe()
 
-(absolute_fig_4.5 <- ggpubr::ggarrange(plots_absolute_4.5[[1]],
-                                       plots_absolute_4.5[[4]],
-                                       plots_absolute_4.5[[3]],
-                                       plots_absolute_4.5[[2]],
+# RCP 4.5 plots (in the order given by vars_to_plot)
+plots_absolute_4.5 <- map(
+  .x = vars_to_plot,
+  ~plot_time_series(rcp = 4.5, var = .x, var_label = var_labels[[.x]]))
+
+(absolute_fig_4.5 <- ggpubr::ggarrange(plotlist = plots_absolute_4.5,
                                        labels = "auto", 
                                        font.label = list(face = "bold.italic"), # To match the fig in SI using egg::ggarrange()
                                        nrow = length(plots_absolute_4.5), 

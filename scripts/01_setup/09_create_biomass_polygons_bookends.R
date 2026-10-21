@@ -108,11 +108,16 @@ top_bottom <- purrr::map2(.x = inputs$country,
                            # Calculate top and bottom values that make up X% of the EEZ
                            output <- terra::as.data.frame(country_data, xy = TRUE) %>% 
                              left_join(., country_cell_areas %>% dplyr::select(-area)) %>% 
-                             arrange(desc(mean)) %>% 
-                             mutate(cum_sum = cumsum(prop_total_area), 
-                                    top_values = cum_sum <= addtl_area_for_30, 
-                                    bottom_values = cum_sum >= (1 - addtl_area_for_30), 
-                                    total_biomass = sum(mean)) %>%  
+                             # Accumulate area from each end separately so top and bottom selections
+                             # can't overlap (for targets <= 50%) and the bottom isn't shrunk by
+                             # existing MPA cells, which count toward prop_total_area but are masked out here
+                             arrange(desc(mean)) %>%
+                             mutate(cum_sum_top = cumsum(prop_total_area),
+                                    top_values = cum_sum_top <= addtl_area_for_30) %>%
+                             arrange(mean) %>%
+                             mutate(cum_sum_bottom = cumsum(prop_total_area),
+                                    bottom_values = cum_sum_bottom <= addtl_area_for_30,
+                                    total_biomass = sum(mean)) %>%
                              group_by(top_values) %>% 
                              # Keeping 0s instead of NAs allows us to retain Palau where no additional area is needed
                              mutate(top_values_biomass = ifelse(top_values, sum(mean, na.rm = T), 0), 
