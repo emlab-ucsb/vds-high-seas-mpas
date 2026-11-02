@@ -21,7 +21,7 @@ library(rmapshaper) # For ms_erase() function
 library(tmap) # For map plotting
 library(ggpattern) # For pattern fills with ggplot
 library(shadowtext) # For geom_shadowtext() fxn giving a shadow around text labels
-library(ggpubr) # For arranging plots with ggarrange()
+library(patchwork) # For arranging plots while preserving the map's aspect ratio
 
 # Set directories, load libraries, read in model parameters
 source(here("scripts", "02_model", "00_model_setup.R"))
@@ -54,9 +54,9 @@ nonPNA_noHS <- ms_erase(
   ) %>%
   rename(geom = geometry) # Rename so we can properly join it
 
-# Plot to check - looks good!
-tm_shape(nonPNA_noHS) +
-  tm_fill()
+# # Plot to check - looks good!
+# tm_shape(nonPNA_noHS) +
+#   tm_fill()
 
 # Combine the HS polygon and the new nonPNA/no HS polygon with the PNA patches
 # We'll use this for our calculations of relative biomass, rel. effort, and area below
@@ -65,16 +65,9 @@ patches_hs_nonPNA <- pna_eezs_and_patch_10 %>%
   bind_rows(hs) %>%
   bind_rows(nonPNA_noHS)
 
-# Plot to check
-tm_shape(patches_hs_nonPNA) +
-  tm_fill("iso_ter1")
-
-# Save in case we ever need this again
-st_write(
-  patches_hs_nonPNA,
-  file.path(dir_processed_data, "pna_eezs_and_disaggr_patch_10.gpkg"),
-  append = FALSE
-)
+# # Plot to check
+# tm_shape(patches_hs_nonPNA) +
+#   tm_fill("iso_ter1")
 
 #### Generate proportion data or read in existing data ####
 
@@ -94,7 +87,7 @@ if (rerun) {
   for (yr in year_range) {
     #import data
     gfw_effort <- read_csv(file.path(
-      dir_processed_data,
+      dir_raw_data,
       "gfw_effort_by_ssvid",
       paste0("gfw_effort_ssvid_", yr, "_20230908.csv")
     ))
@@ -161,7 +154,7 @@ if (rerun) {
   effort_files <- map_chr(
     .x = year_range,
     ~ file.path(
-      dir_processed_data,
+      dir_raw_data,
       "gfw_effort_by_ssvid",
       paste0("gfw_effort_ssvid_", .x, "_20230908.csv")
     )
@@ -233,7 +226,7 @@ if (rerun) {
   # Load in bell et al data - cleaned and extrapolated PNA-wide raster layers
   # Just choose the skipjack, RCP 4.5 data
   for (file in list.files(
-    dir_processed_data,
+    file.path(dir_processed_data, "bell-biomass-rasters-processed"),
     pattern = "updated_res_skj_4.5"
   )) {
     if (grepl(".Rdata|historical|.csv", file)) {
@@ -252,7 +245,11 @@ if (rerun) {
         )[[1]][2],
         "_extrapolated_mt_updated_res"
       ),
-      raster::stack(file.path(dir_processed_data, file))
+      raster::stack(file.path(
+        dir_processed_data,
+        "bell-biomass-rasters-processed",
+        file
+      ))
     )
   }
 
@@ -323,13 +320,13 @@ if (rerun) {
     deframe()
 
   # Get relative biomass in each region by applying the Rs we just calculated
-  prop_biomass <- data.frame(region = c("HS", "PNA", "nonPNA")) %>%
+  prop_biomass <- data.frame(region = c("HS", "PNA", "nonPNA_EEZs")) %>%
     mutate(
       prop_biomass = case_when(
         region == "PNA" ~ sum(fvec_mean[names(fvec_mean) %in% pna_iso3]),
         region == "HS" ~ fvec_mean[names(fvec_mean) == "nonPNA"] *
           R_values$prop_biomass[R_values$bounds == "HS"],
-        region == "nonPNA" ~ fvec_mean[names(fvec_mean) == "nonPNA"] *
+        region == "nonPNA_EEZs" ~ fvec_mean[names(fvec_mean) == "nonPNA"] *
           R_values$prop_biomass[R_values$bounds == "nonPNA_EEZs"]
       )
     )
@@ -351,9 +348,7 @@ if (rerun) {
     file.path(
       dir_processed_data,
       paste0(
-        "effort_area_biomass_proportions",
-        str_remove_all(Sys.Date(), "-"),
-        ".csv"
+        "effort_area_biomass_proportions.csv"
       )
     )
   )
@@ -373,17 +368,25 @@ assessment_extent <- data.frame(
   st_cast(to = "POLYGON") %>%
   st_shift_longitude()
 
+# Add tiny buffer to get rid of antimeridian line,
+# and define groups for legend
+pna_eezs_and_patch_10_for_plot <- pna_eezs_and_patch_10 %>%
+  mutate(group = ifelse(iso_ter1 == "HS", "nonPNA", "PNA")) %>%
+  st_buffer(0.001)
+
+hs_for_plot <- hs %>%
+  st_buffer(0.001)
+
 # Modified map code by Echelle
 high_seas_map <- ggplot() +
   geom_sf(
-    data = pna_eezs_and_patch_10 %>%
-      mutate(group = ifelse(iso_ter1 == "HS", "nonPNA", "PNA")),
+    data = pna_eezs_and_patch_10_for_plot,
     mapping = aes(fill = group),
     lwd = 0.1,
     color = "black"
   ) +
   geom_sf(
-    data = hs,
+    data = hs_for_plot,
     mapping = aes(fill = "High seas"),
     lwd = 0.1,
     color = "black"
@@ -463,14 +466,14 @@ high_seas_map <- ggplot() +
   ) # Add space around map
 
 # Stacked bar plot
-(stacked_prop_plot <- ggplot(
+stacked_prop_plot <- ggplot(
   prop_data,
   aes(x = variable, y = proportion, fill = region)
 ) +
   geom_col() +
   scale_fill_manual(
     values = c(
-      "nonPNA" = "#88a4be",
+      "nonPNA_EEZs" = "#88a4be",
       "HS" = "dodgerblue4",
       "PNA" = "lightyellow2"
     )
@@ -487,24 +490,40 @@ high_seas_map <- ggplot() +
     )
   ) +
   labs(x = NULL, y = "Relative percentage") +
-  theme(legend.position = "none"))
+  theme(legend.position = "none")
 
-# Arrange the plots together
-combined_fig <- ggpubr::ggarrange(
-  high_seas_map + theme(legend.position = "none"),
-  stacked_prop_plot,
-  ncol = 2,
-  labels = "auto",
-  align = "v",
-  font.label = list(face = "bold.italic"), # To match the fig in SI using egg::ggarrange()
-  widths = c(1, 0.7)
+# Pull out the map legend so it can be centered below both panels
+# (startR::ggtheme_plot() left-justifies legends, so override that here)
+map_legend <- ggpubr::get_legend(
+  high_seas_map +
+    theme(legend.justification = "center", legend.margin = margin(b = 5.5))
 )
+legend_height <- grid::convertHeight(
+  sum(map_legend$heights),
+  "in",
+  valueOnly = TRUE
+)
+
+# Arrange the plots side by side -
+# patchwork doesn't distort the map
+panels <- (high_seas_map + theme(legend.position = "none")) +
+  stacked_prop_plot +
+  plot_layout(widths = c(1, 0.7)) +
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = "bold.italic")) # To match the fig in SI using egg::ggarrange()
+
+# Stack the legend below the panels in its own row, sized to fit the legend exactly
+# Remove the outer margins, since the panels already have their own
+combined_fig <- wrap_elements(full = panels) /
+  map_legend +
+  plot_layout(heights = unit(c(1, legend_height), c("null", "in"))) &
+  theme(plot.margin = margin(0))
 
 walk(
   .x = c(".png", ".tiff"),
   ~ ggsave(
     paste0(
-      file.path(dir_figures, "high_seas_map_with_stacked_bars_nolegend"),
+      file.path(dir_figures, "high_seas_map_with_stacked_bars"),
       .x
     ),
     combined_fig,
@@ -516,5 +535,3 @@ walk(
     scale = 1.25
   )
 )
-
-# Currently manually combining legend with figure - will try to get it to work in R
