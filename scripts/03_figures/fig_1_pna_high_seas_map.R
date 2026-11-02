@@ -285,7 +285,7 @@ if (rerun) {
       masked_rast <- get(rast) %>%
         raster::mask(bounds)
     } else if (option == "raster") {
-      bounds_rast <- rasterize(bounds, get(rast), method = "ngb")
+      bounds_rast <- raster::rasterize(bounds, get(rast))
       masked_rast <- get(rast) * bounds_rast
     }
 
