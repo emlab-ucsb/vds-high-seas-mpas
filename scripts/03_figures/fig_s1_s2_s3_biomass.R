@@ -26,11 +26,16 @@
 #' ::::::::::::::::::::::::::::::::::::::::::
 
 # Load packages
-library(here)
-library(sf)
-library(raster)
-library(tidyverse)
-library(ggpubr)
+library(here) # For project-relative file paths
+library(sf) # Read/transform spatial polygons, st_shift_longitude()
+library(raster) # For reading in Bell et al. raster stacks
+library(tidyverse) # For data wrangling
+library(patchwork) # For making multipanel figures
+
+# Packages called with :: and so not attached:
+# RColorBrewer (country palette), wesanderson (map palette),
+# viridis (RCP colors), scales (label formatting),
+# ggh4x (per-facet x scales in the time series plot)
 
 # Source setup script
 source(here("scripts", "directories.R"))
@@ -90,7 +95,7 @@ zis_pal <- wesanderson::wes_palette("Zissou1", 100, type = "continuous")
 
 # Map showing biomass layer from which we derive starting fvec
 # and a matching proportional bar plot with prop biomass in
-# each patch
+# each patch (one bar per RCP)
 
 starting_fvec_yr <- 2023
 
@@ -110,7 +115,6 @@ plot_raster_map <- function(raster_layer) {
       color = "black"
     ) +
     scale_fill_gradientn(colors = zis_pal, na.value = 0) +
-    labs(fill = "Biomass (MT)") +
     guides(fill = guide_colorbar(ticks.colour = "black")) +
     scale_x_continuous(breaks = seq(110, 220, by = 10), expand = c(0, 0)) +
     scale_y_continuous(expand = c(0, 0)) +
@@ -124,91 +128,13 @@ plot_raster_map <- function(raster_layer) {
     ) # Widens the colorbar
 }
 
-plot_biomass_prop <- function(rcp_option) {
-  pna_biomass_projections %>%
-    filter(species == "skipjack", year == 2023, rcp == rcp_option) %>%
-    arrange(iso_ter1) %>%
-    mutate(x = 1) %>%
-    ggplot(aes(
-      x = x,
-      y = biomass_mt,
-      fill = fct_reorder(iso_ter1, biomass_mt)
-    )) +
-    geom_col(position = "stack") +
-    geom_text(
-      aes(x = x, label = scales::number(prop_biomass, accuracy = 0.01)),
-      size = 2,
-      position = position_stack(vjust = 0.5)
-    ) +
-    scale_fill_manual(
-      values = pal,
-      labels = c(
-        "TKL" = "TKL",
-        "NRU" = "NRU",
-        "PLW" = "PLW",
-        "TUV" = "TUV",
-        "MHL" = "MHL",
-        "SLB" = "SLB",
-        "PNG" = "PNG",
-        "FSM" = "FSM",
-        "KIR" = "KIR",
-        "HS" = "nonPNA"
-      )
-    ) +
-    scale_y_continuous(expand = c(0, 0)) +
-    labs(x = NULL, y = "Relative skipjack biomass", fill = NULL) +
-    theme(
-      axis.text = element_blank(),
-      axis.ticks = element_blank(),
-      panel.background = element_blank()
-    )
-}
-
 raster_map_plots <- map(
   .x = c(skj_pna_biomass_4.5, skj_pna_biomass_8.5),
   .f = plot_raster_map
 )
 
-prop_biomass_plots <- map(.x = c("4.5", "8.5"), .f = plot_biomass_prop)
-
-# Arrange the figures (not sure why this was such a headache)
-maps <- ggpubr::ggarrange(
-  raster_map_plots[[1]] +
-    labs(title = "RCP 4.5") +
-    theme(legend.position = "none"),
-  raster_map_plots[[2]] +
-    labs(title = "RCP 8.5") +
-    theme(legend.position = "bottom"),
-  ncol = 1,
-  align = "h"
-)
-
-bars <- ggpubr::ggarrange(
-  prop_biomass_plots[[1]],
-  prop_biomass_plots[[2]],
-  ncol = 1,
-  common.legend = TRUE,
-  legend = "right"
-)
-
-maps_and_bars <- ggpubr::ggarrange(maps, bars, nrow = 1, widths = c(1, 0.4))
-
-# Save plot
-# Having some issues in the outputs with visual artefacts in the raster layer
-# Also the arrangement is not very beautiful...
-walk(
-  .x = c(".png", ".tiff"),
-  ~ ggsave(
-    file.path(dir_figures, paste0("skj_pna_distr_2023", .x)),
-    bg = "white",
-    height = 9,
-    width = 7
-  )
-)
-
 # Maps stacked on the left with one shared biomass colorbar below;
 # one bar per RCP on the right with a single country legend
-library(patchwork)
 
 # Shared limits so both maps can share a single colorbar
 biomass_lims <- range(
@@ -343,6 +269,7 @@ walk(
   .x = c(".png", ".tiff"),
   ~ ggsave(
     file.path(dir_figures, paste0("skj_pna_distr_time_series", .x)),
+    projected_fvec_prop,
     bg = "white",
     height = 3,
     width = 6
@@ -392,6 +319,7 @@ walk(
   .x = c(".png", ".tiff"),
   ~ ggsave(
     file.path(dir_figures, paste0("k_scalar_ts_plot", .x)),
+    k_scalar_ts,
     bg = "white",
     height = 4,
     width = 6
