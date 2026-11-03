@@ -94,6 +94,9 @@ zis_pal <- wesanderson::wes_palette("Zissou1", 100, type = "continuous")
 
 starting_fvec_yr <- 2023
 
+# Add small buffer to hide antimeridian in plot
+pna_eezs_and_patch_10_for_plot <- st_buffer(pna_eezs_and_patch_10, 1e-3)
+
 plot_raster_map <- function(raster_layer) {
   raster_layer[[paste0("X", starting_fvec_yr)]] %>%
     as.data.frame(xy = T) %>%
@@ -102,7 +105,7 @@ plot_raster_map <- function(raster_layer) {
     ggplot() +
     geom_tile(aes(x = x, y = y, fill = layer), color = NA) +
     geom_sf(
-      data = pna_eezs_and_patch_10,
+      data = pna_eezs_and_patch_10_for_plot,
       fill = "transparent",
       color = "black"
     ) +
@@ -203,26 +206,61 @@ walk(
   )
 )
 
-# Try another way
-panel_a <- ggpubr::ggarrange(
-  raster_map_plots[[1]] + labs(title = "RCP 4.5"),
-  prop_biomass_plots[[1]] + labs(title = "") + theme(legend.position = "right"),
-  labels = c("a", NA),
-  nrow = 1,
-  widths = c(1, 0.5),
-  font.label = list(face = "bold.italic")
-) # To match the fig in SI using egg::ggarrange()
+# Maps stacked on the left with one shared biomass colorbar below;
+# one bar per RCP on the right with a single country legend
+library(patchwork)
 
-panel_b <- ggpubr::ggarrange(
-  raster_map_plots[[2]] + labs(title = "RCP 8.5"),
-  prop_biomass_plots[[2]] + labs(title = "") + theme(legend.position = "right"),
-  labels = c("b", NA),
-  nrow = 1,
-  widths = c(1, 0.5),
-  font.label = list(face = "bold.italic")
-) # To match the fig in SI using egg::ggarrange()
+# Shared limits so both maps can share a single colorbar
+biomass_lims <- range(
+  unlist(lapply(raster_map_plots, \(p) range(p$data$layer, na.rm = TRUE)))
+)
 
-panels_all <- ggpubr::ggarrange(panel_a, panel_b, nrow = 2)
+bars_both <- pna_biomass_projections |>
+  filter(species == "skipjack", year == 2023) |>
+  mutate(
+    rcp = paste("RCP", rcp),
+    # Shared order (mean across RCPs) keeps one legend for both bars;
+    # the first level stacks on top, so the smallest ends up at the bottom
+    iso_ter1 = fct_reorder(iso_ter1, prop_biomass, .fun = mean, .desc = TRUE)
+  ) |>
+  ggplot(aes(x = rcp, y = prop_biomass, fill = iso_ter1)) +
+  geom_col(width = 0.6) +
+  # Skip labels on slivers too thin to hold text
+  geom_text(
+    aes(
+      label = ifelse(
+        prop_biomass >= 0.01,
+        scales::number(prop_biomass, accuracy = 0.01),
+        ""
+      )
+    ),
+    size = 2.5,
+    position = position_stack(vjust = 0.5)
+  ) +
+  scale_fill_manual(values = pal, labels = c(HS = "nonPNA")) +
+  scale_y_continuous(expand = c(0, 0)) +
+  labs(x = "RCP", y = "Proportion of skipjack biomass", fill = NULL) +
+  theme(axis.text.x = element_text(size = 10))
+
+map_fix <- function(p, ttl, tag) {
+  p +
+    labs(title = ttl, tag = tag) +
+    scale_fill_gradientn(colors = zis_pal, limits = biomass_lims) +
+    scale_x_continuous(breaks = seq(120, 210, by = 30), expand = c(0, 0))
+}
+
+maps_stack <- map_fix(raster_map_plots[[1]], "RCP 4.5", "a") /
+  map_fix(raster_map_plots[[2]], "RCP 8.5", "b")
+
+# Both legends collected side by side along the bottom
+panels_all <- (maps_stack | bars_both + labs(tag = "c")) +
+  plot_layout(widths = c(1, 0.45), guides = "collect") &
+  theme(
+    legend.position = "bottom",
+    legend.box = "horizontal",
+    plot.title = element_text(face = "plain", hjust = 0.5),
+    plot.tag = element_text(face = "bold.italic")
+  )
 
 walk(
   .x = c(".png", ".tiff"),
@@ -231,13 +269,13 @@ walk(
     panels_all,
     bg = "white",
     width = 7,
-    height = 9
+    height = 8
   )
 )
 
 # Stacked bar plot of change in distribution of biomass across patches over time,
 # and line plot of carrying capacity scalars over time
-(projected_fvec_prop <- pna_biomass_projections %>%
+projected_fvec_prop <- pna_biomass_projections %>%
   filter(species == "skipjack", !is.na(rcp)) %>%
   mutate(
     rcp = case_when(
@@ -298,7 +336,7 @@ walk(
         limits = c(2010, 2056)
       )
     )
-  ))
+  )
 
 # Save plot
 walk(
@@ -324,7 +362,7 @@ k_scalar_data <- read_csv(file.path(
 rcp_colors <- viridis::viridis(4)[c(1, 3)]
 names(rcp_colors) <- c(4.5, 8.5)
 
-(k_scalar_ts <- k_scalar_data %>%
+k_scalar_ts <- k_scalar_data %>%
   filter(species == "skipjack") %>%
   # Only plot projected data >2010 & only the years in our model
   filter(year <= 2053 & year >= 2011) %>%
@@ -347,7 +385,7 @@ names(rcp_colors) <- c(4.5, 8.5)
     color = "RCP",
     fill = "RCP"
   ) +
-  theme_classic())
+  theme_classic()
 
 # Save plot
 walk(
