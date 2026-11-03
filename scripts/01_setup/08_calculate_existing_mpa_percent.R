@@ -3,20 +3,17 @@
 ## Author: Echelle Burns, emLab, UC Santa Barbara
 ## Date: 2023-03-21
 ## Purpose:
-## 1 - Calculate the percentage of area and current biomass
+## Calculate the percentage of area and current biomass
 ## in each EEZ that is within existing MPAs (R0)
-## 2 - Save geopackage of existing MPAs
 ## ---------------------------
 ## Biomass layers sourced from Bell et al. 2021 layers
-## We define current biomass as the 2015-2022 average  
+## We define current biomass as the 2015-2022 average
 ## under RCP 4.5 from Bell et al
 ##
-## MPA polygons sourced from MPAtlas, downloaded December 2020.
-## The raw data is not included in this repository due to size,
-## but a cleaned version is saved in the processed data folder 
-## and read in here (existing_mpas_in_model_area.gpkg).
+## Existing MPAs are defined in 01c_define_existing_mpas.R
 ##
-## Inputs: existing_mpas_in_model_area.gpkg
+## Inputs: existing_mpas_in_model_area.gpkg (01c_define_existing_mpas.R)
+##         pna_eezs_and_patch_10.gpkg
 ##         extrapolated_bell_rasters_mt_updated_res_[species]_[rcp].tif
 ## 
 ## Outputs: mpa_percent.csv
@@ -37,44 +34,10 @@ source(here("scripts","directories.R"))
 
 sf_use_s2(FALSE)
 
-# Process MPAtlas data
-rerun <- FALSE
-  
-if(rerun) {
-
 # Load data
-# Grab MPAtlas screenshot - ignored, because file is too large for GitHub
-mpas <- st_read(file.path(dir_raw_data, "mpatlas_20201223_clean"))
-
-# Grab PNA areas for cropping
+mpas_joined <- st_read(file.path(dir_processed_data, "existing_mpas_in_model_area.gpkg"))
 pna_eezs_and_patch_10 <- st_read(file.path(dir_processed_data,
-                                             "pna_eezs_and_patch_10.gpkg"))
-
-# Only include mpas with full protection
-mpas <- mpas %>% 
-  filter(no_take == "All" & implemente == 1) %>%  # all no take MPAs and implemented
-  st_make_valid() 
-
-# Include mpas in non-PNA areas
-mpas_hs <- mpas %>% 
-  sf::st_intersection(., pna_eezs_and_patch_10 %>% filter(iso_ter1 == "HS") %>% st_geometry()) %>% 
-  mutate(country = "HS") 
-
-# Include mpas within the pna area
-mpas_joined <- mpas %>%
-  filter(country %in% unique(pna_eezs_and_patch_10$iso_ter1)) %>% 
-  bind_rows(mpas_hs) %>% 
-  rename(iso_ter1 = country)
-
-# Save geopackage of existing MPAs
-
-st_write(mpas_joined, 
-         file.path(dir_processed_data, "existing_mpas_in_model_area.gpkg"), append = F)
-} else {
-  mpas_joined <- st_read(file.path(dir_processed_data, "existing_mpas_in_model_area.gpkg"))
-  pna_eezs_and_patch_10 <- st_read(file.path(dir_processed_data,
-                                             "pna_eezs_and_patch_10.gpkg"))
-}
+                                           "pna_eezs_and_patch_10.gpkg"))
 
 ###
 # EEZ
