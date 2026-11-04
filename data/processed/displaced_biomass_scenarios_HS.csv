@@ -1,7 +1,7 @@
-rast,nonPNA,HS,displaced,R_e,species_code,species,rcp,scenario,scenario_clean
-bet_pna_biomass_4.5_extrapolated_mt_updated_res,1606423.1893759072,918444.4239354506,687978.7654404566,0.5717325484402804,bet,bigeye,4.5,Protect HS,protect_hs
-bet_pna_biomass_8.5_extrapolated_mt_updated_res,1663411.1419845372,930057.4383966848,733353.7035878524,0.5591266133320937,bet,bigeye,8.5,Protect HS,protect_hs
-skj_pna_biomass_4.5_extrapolated_mt_updated_res,2732907.975731408,1408443.2995324228,1324464.6761989854,0.5153643342694264,skj,skipjack,4.5,Protect HS,protect_hs
-skj_pna_biomass_8.5_extrapolated_mt_updated_res,2813364.6333797425,1420078.284833368,1393286.3485463746,0.5047615470758954,skj,skipjack,8.5,Protect HS,protect_hs
-yft_pna_biomass_4.5_extrapolated_mt_updated_res,3014194.6289078332,1381288.8432371728,1632905.7856706604,0.4582613312325059,yft,yellowfin,4.5,Protect HS,protect_hs
-yft_pna_biomass_8.5_extrapolated_mt_updated_res,3009144.1901490763,1374555.547499381,1634588.6426496953,0.45679284894330174,yft,yellowfin,8.5,Protect HS,protect_hs
+rast,nonPNA,HS,displaced,R_e,species_code,species,rcp,scenario_clean
+bet_pna_biomass_4.5_extrapolated_mt_updated_res,1606547.6293565705,918561.4644717649,687986.1648848057,0.5717611153798489,bet,bigeye,4.5,protect_hs
+bet_pna_biomass_8.5_extrapolated_mt_updated_res,1663536.7521931082,930176.1256064177,733360.6265866905,0.5591557411521739,bet,bigeye,8.5,protect_hs
+skj_pna_biomass_4.5_extrapolated_mt_updated_res,2732776.4247602616,1408389.127769241,1324387.2969910204,0.515369320010434,skj,skipjack,4.5,protect_hs
+skj_pna_biomass_8.5_extrapolated_mt_updated_res,2813234.7005185466,1420025.870761823,1393208.8297567237,0.504766228889498,skj,skipjack,8.5,protect_hs
+yft_pna_biomass_4.5_extrapolated_mt_updated_res,3014155.4694581106,1381276.0504484177,1632879.419009693,0.4582630406575363,yft,yellowfin,4.5,protect_hs
+yft_pna_biomass_8.5_extrapolated_mt_updated_res,3009106.1101175845,1374544.0963762775,1634562.013741307,0.456794824135519,yft,yellowfin,8.5,protect_hs

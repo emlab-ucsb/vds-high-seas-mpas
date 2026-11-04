@@ -98,9 +98,9 @@ idw <- purrr::map(.x = names(extended_rasters),
 
                     for(i in names(eval(as.name(.x)))) {
                       df <- as.data.frame(eval(as.name(.x)), xy = TRUE) %>%
-                        dplyr::select(x, y, i) %>%
+                        dplyr::select(x, y, all_of(i)) %>%
                         filter(!is.na(i)) %>% 
-                        rename(value = i)
+                        rename(value = all_of(i))
                       
                       coordinates(df) <- ~x+y
 
