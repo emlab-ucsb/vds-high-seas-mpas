@@ -125,11 +125,10 @@ multi_model_mean_rcp4.5_yft_2010_2020 <- mean(multi_model_mean_rcp4.5_yft[[1:(12
 bet_fig2_2015 <- clamp(multi_model_mean_rcp4.5_bet_2010_2020, upper = 80)
 
 tm_shape(bet_fig2_2015) +
-  tm_raster(style = "fixed", breaks = seq(0, round_any(cellStats(bet_fig2_2015, max), 5, f = ceiling), 5), palette = "-Spectral") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(0, round_any(cellStats(bet_fig2_2015, max), 5, f = ceiling), 5), values = "-brewer.spectral"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 #' ### Skipjack
@@ -139,11 +138,10 @@ tm_shape(bet_fig2_2015) +
 skj_fig2_2015 <- clamp(multi_model_mean_rcp4.5_skj_2010_2020, upper = 300)
 
 tm_shape(skj_fig2_2015) +
-  tm_raster(style = "fixed", breaks = seq(0, round_any(cellStats(skj_fig2_2015, max), 20, f = ceiling), 20), palette = "-Spectral") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(0, round_any(cellStats(skj_fig2_2015, max), 20, f = ceiling), 20), values = "-brewer.spectral"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 #' ### Yellowfin
@@ -153,11 +151,10 @@ tm_shape(skj_fig2_2015) +
 yft_fig2_2015 <- clamp(multi_model_mean_rcp4.5_yft_2010_2020, upper = 150)
 
 tm_shape(yft_fig2_2015) +
-  tm_raster(style = "fixed", breaks = seq(0, round_any(cellStats(yft_fig2_2015, max), 10, f = ceiling), 10), palette = "-Spectral") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(0, round_any(cellStats(yft_fig2_2015, max), 10, f = ceiling), 10), values = "-brewer.spectral"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 #' ## 2020 - 2050 multi-model difference for each species
@@ -181,11 +178,10 @@ multi_model_mean_diff_rcp4.5_bet_2050 <- multi_model_mean_rcp4.5_bet_2044_2053 -
 bet_fig2_rcp4.5_2050 <- clamp(multi_model_mean_diff_rcp4.5_bet_2050, upper = 22.5)
 
 tm_shape(bet_fig2_rcp4.5_2050) +
-  tm_raster(style = "fixed", breaks = seq(round_any(cellStats(bet_fig2_rcp4.5_2050, min), 2.5, f = floor), round_any(cellStats(bet_fig2_rcp4.5_2050, max), 2.5, f = ceiling), 2.5), palette = "-RdBu") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(round_any(cellStats(bet_fig2_rcp4.5_2050, min), 2.5, f = floor), round_any(cellStats(bet_fig2_rcp4.5_2050, max), 2.5, f = ceiling), 2.5), values = "-brewer.rd_bu"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 #' ### Skipjack
@@ -196,11 +192,10 @@ multi_model_mean_diff_rcp4.5_skj_2050 <- multi_model_mean_rcp4.5_skj_2044_2053 -
 skj_fig2_rcp4.5_2050 <- clamp(multi_model_mean_diff_rcp4.5_skj_2050, lower = -100, upper = 100)
 
 tm_shape(skj_fig2_rcp4.5_2050) +
-  tm_raster(style = "fixed", breaks = seq(round_any(cellStats(skj_fig2_rcp4.5_2050, min), 10, f = floor), round_any(cellStats(skj_fig2_rcp4.5_2050, max), 10, f = ceiling), 10), palette = "-RdBu") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(round_any(cellStats(skj_fig2_rcp4.5_2050, min), 10, f = floor), round_any(cellStats(skj_fig2_rcp4.5_2050, max), 10, f = ceiling), 10), values = "-brewer.rd_bu"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 #' ### Yellowfin
@@ -211,11 +206,10 @@ multi_model_mean_diff_rcp4.5_yft_2050 <- multi_model_mean_rcp4.5_yft_2044_2053 -
 yft_fig2_rcp4.5_2050 <- clamp(multi_model_mean_diff_rcp4.5_yft_2050, lower = -60, upper = 60)
 
 tm_shape(yft_fig2_rcp4.5_2050) +
-  tm_raster(style = "fixed", breaks = seq(round_any(cellStats(yft_fig2_rcp4.5_2050, min), 10, f = floor), round_any(cellStats(yft_fig2_rcp4.5_2050, max), 10, f = ceiling), 5), palette = "-RdBu") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(round_any(cellStats(yft_fig2_rcp4.5_2050, min), 10, f = floor), round_any(cellStats(yft_fig2_rcp4.5_2050, max), 10, f = ceiling), 5), values = "-brewer.rd_bu"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 #' # Yearly biomass animations for each species
@@ -224,10 +218,10 @@ tm_shape(yft_fig2_rcp4.5_2050) +
 #' 
 ## ----include=FALSE--------------------------------------
 tm_bet_anim_facets <- tm_shape(multi_model_mean_annual_rcp4.5_bet) +
-  tm_raster(style = "fixed", breaks = seq(0, round_any(cellStats(multi_model_mean_annual_rcp4.5_bet[[nlayers(multi_model_mean_annual_rcp4.5_bet)]], max), 10, f = ceiling), 10), palette = "-Spectral") +
-  tm_facets(nrow = 1, ncol = 1) +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(0, round_any(cellStats(multi_model_mean_annual_rcp4.5_bet[[nlayers(multi_model_mean_annual_rcp4.5_bet)]], max), 10, f = ceiling), 10), values = "-brewer.spectral"), col.legend = tm_legend(position = tm_pos_out())) +
+  tm_facets_pagewise(nrow = 1, ncol = 1) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey")
+  tm_fill(fill = "grey")
 
 #' 
 ## ----message=FALSE, warning=FALSE, animation.hook='gifski'----
@@ -239,10 +233,10 @@ tm_bet_anim_facets
 #' 
 ## ----include=FALSE--------------------------------------
 tm_skj_anim_facets <- tm_shape(multi_model_mean_annual_rcp4.5_skj) +
-  tm_raster(style = "fixed", breaks = seq(0, round_any(cellStats(multi_model_mean_annual_rcp4.5_skj[[nlayers(multi_model_mean_annual_rcp4.5_skj)]], max), 10, f = ceiling), 10), palette = "-Spectral") +
-  tm_facets(nrow = 1, ncol = 1) +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(0, round_any(cellStats(multi_model_mean_annual_rcp4.5_skj[[nlayers(multi_model_mean_annual_rcp4.5_skj)]], max), 10, f = ceiling), 10), values = "-brewer.spectral"), col.legend = tm_legend(position = tm_pos_out())) +
+  tm_facets_pagewise(nrow = 1, ncol = 1) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey")
+  tm_fill(fill = "grey")
 
 ## ----message=FALSE, warning=FALSE, animation.hook='gifski'----
 #tmap_animation(tm_skj_anim_facets, delay = 40)
@@ -253,10 +247,10 @@ tm_skj_anim_facets
 #' 
 ## ----include=FALSE--------------------------------------
 tm_yft_anim_facets <- tm_shape(multi_model_mean_annual_rcp4.5_yft) +
-  tm_raster(style = "fixed", breaks = seq(0, round_any(cellStats(multi_model_mean_annual_rcp4.5_yft[[nlayers(multi_model_mean_annual_rcp4.5_yft)]], max), 10, f = ceiling), 10), palette = "-Spectral") +
-  tm_facets(nrow = 1, ncol = 1) +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(0, round_any(cellStats(multi_model_mean_annual_rcp4.5_yft[[nlayers(multi_model_mean_annual_rcp4.5_yft)]], max), 10, f = ceiling), 10), values = "-brewer.spectral"), col.legend = tm_legend(position = tm_pos_out())) +
+  tm_facets_pagewise(nrow = 1, ncol = 1) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey")
+  tm_fill(fill = "grey")
 
 ## ----warning=FALSE, message=FALSE, animation.hook='gifski'----
 #tmap_animation(tm_yft_anim_facets, delay = 40)
@@ -329,11 +323,10 @@ multi_model_mean_diff_rcp8.5_bet_2050 <- multi_model_mean_rcp8.5_bet_2044_2053 -
 bet_fig2_rcp8.5_2050 <- clamp(multi_model_mean_diff_rcp8.5_bet_2050, upper = 22.5)
 
 tm_shape(bet_fig2_rcp8.5_2050) +
-  tm_raster(style = "fixed", breaks = seq(round_any(cellStats(bet_fig2_rcp8.5_2050, min), 2.5, f = floor), round_any(cellStats(bet_fig2_rcp8.5_2050, max), 2.5, f = ceiling), 2.5), palette = "-RdBu") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(round_any(cellStats(bet_fig2_rcp8.5_2050, min), 2.5, f = floor), round_any(cellStats(bet_fig2_rcp8.5_2050, max), 2.5, f = ceiling), 2.5), values = "-brewer.rd_bu"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 #' ### Skipjack
@@ -344,11 +337,10 @@ multi_model_mean_diff_rcp8.5_skj_2050 <- multi_model_mean_rcp8.5_skj_2044_2053 -
 skj_fig2_rcp8.5_2050 <- clamp(multi_model_mean_diff_rcp8.5_skj_2050, lower = -100, upper = 100)
 
 tm_shape(skj_fig2_rcp8.5_2050) +
-  tm_raster(style = "fixed", breaks = seq(round_any(cellStats(skj_fig2_rcp8.5_2050, min), 10, f = floor), round_any(cellStats(skj_fig2_rcp8.5_2050, max), 10, f = ceiling), 10), palette = "-RdBu") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(round_any(cellStats(skj_fig2_rcp8.5_2050, min), 10, f = floor), round_any(cellStats(skj_fig2_rcp8.5_2050, max), 10, f = ceiling), 10), values = "-brewer.rd_bu"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 #' ### Yellowfin
@@ -359,11 +351,10 @@ multi_model_mean_diff_rcp8.5_yft_2050 <- multi_model_mean_rcp8.5_yft_2044_2053 -
 yft_fig2_rcp8.5_2050 <- clamp(multi_model_mean_diff_rcp8.5_yft_2050, lower = -60, upper = 60)
 
 tm_shape(yft_fig2_rcp8.5_2050) +
-  tm_raster(style = "fixed", breaks = seq(round_any(cellStats(yft_fig2_rcp8.5_2050, min), 10, f = floor), round_any(cellStats(yft_fig2_rcp8.5_2050, max), 10, f = ceiling), 5), palette = "-RdBu") +
+  tm_raster(col.scale = tm_scale_intervals(style = "fixed", breaks = seq(round_any(cellStats(yft_fig2_rcp8.5_2050, min), 10, f = floor), round_any(cellStats(yft_fig2_rcp8.5_2050, max), 10, f = ceiling), 5), values = "-brewer.rd_bu"), col.legend = tm_legend(position = tm_pos_out())) +
   tm_shape(natural_earth_pacific) +
-  tm_fill(col = "grey") +
-  tm_graticules() +
-  tm_layout(legend.outside = TRUE)
+  tm_fill(fill = "grey") +
+  tm_graticules()
 
 #' 
 ## -------------------------------------------------------

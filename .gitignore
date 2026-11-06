@@ -39,11 +39,8 @@ data/raw/bell-et-al-2021-tuna-distributions/
 # Ignore raw GFW data
 data/raw/gfw_effort_by_ssvid/
 # Ignore raw MPAtlas data
-data/raw/mpatlas_20201223_clean/
-# Ignore large model output files (all .csvs within model-outputs)
-model-outputs/**/*.csv
+data/raw/mpatlas_export_geo_w_tables_2026-09-14.gdb/
 
-data/processed/pna_eezs_updated.gpkg
 data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2017_20230908.csv
 data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2017.csv
 data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2018_20230908.csv
@@ -57,6 +54,5 @@ data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2021.csv
 data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2022_20230908.csv
 data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2022.csv
 data/processed/gfw_effort_by_ssvid/README.txt
-data/raw/marine-regions-eez-v11/World_EEZ_v11_20191118_gpkg/eez_boundaries_v11.gpkg
-data/raw/marine-regions-eez-v11/World_EEZ_v11_20191118_gpkg/eez_v11.gpkg
-data/raw/marine-regions-eez-v11/World_EEZ_v11_20191118_gpkg/LICENSE_EEZ_v11.txt
+# Ignore raw Marine Regions EEZ data (too large for GitHub; see README)
+data/raw/World_EEZ_v11_20191118_gpkg/*.gpkg

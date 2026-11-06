@@ -128,13 +128,13 @@ top_bottom <- purrr::map2(.x = inputs$country,
                                     bottom_values_biomass_prop = ifelse(bottom_values, sum(mean, na.rm = T)/total_biomass, 0)) %>% 
                              ungroup() %>% 
                              mutate(iso_ter1 = .x) %>%
-                             select(iso_ter1, everything())
+                             dplyr::select(iso_ter1, everything())
 
                             # Append species and rcp data
                             output %>% 
                               mutate(species = str_extract(.y, "bet|skj|yft"),
                                       rcp = str_extract(.y, "4.5|8.5")) |> 
-                              select(species, rcp, everything())
+                              dplyr::select(species, rcp, everything())
                           })
 
 # Combine outputs
@@ -146,7 +146,7 @@ displaced_biomass_gridded <- top_bottom |>
 # Highest biomass
 displaced_biomass_gridded |> 
   filter(top_values) |> 
-  select(species, rcp, iso_ter1, x, y, top_values_biomass_prop) |>
+  dplyr::select(species, rcp, iso_ter1, x, y, top_values_biomass_prop) |>
   ggplot(data = _) +
   geom_tile(mapping = aes(x = x, y = y, fill = top_values_biomass_prop)) +
   geom_sf(data = pna_eezs_and_patch_10, fill = NA, color = "black", linewidth = 0.05) +
@@ -163,7 +163,7 @@ displaced_biomass_gridded |>
 # Lowest biomass
 displaced_biomass_gridded |> 
   filter(bottom_values) |> 
-  select(species, rcp, iso_ter1, x, y, bottom_values_biomass_prop) |>
+  dplyr::select(species, rcp, iso_ter1, x, y, bottom_values_biomass_prop) |>
   ggplot(data = _) +
   geom_tile(mapping = aes(x = x, y = y, fill = bottom_values_biomass_prop)) +
   geom_sf(data = pna_eezs_and_patch_10, fill = NA, color = "black", linewidth = 0.05) +
@@ -181,8 +181,8 @@ displaced_biomass_gridded |>
 
 # High biomass data frame - preserves country data for countries already at target (Palau)
 top <- displaced_biomass_gridded |> 
-  select(-top_values) |>
-  select(species, rcp, iso_ter1, total_biomass, starts_with(c("top"))) |>
+  dplyr::select(-top_values) |>
+  dplyr::select(species, rcp, iso_ter1, total_biomass, starts_with(c("top"))) |>
   distinct() |> 
   group_by(species, rcp, iso_ter1, total_biomass) |>
   summarize(top_values_biomass = sum(top_values_biomass),
@@ -194,8 +194,8 @@ top <- displaced_biomass_gridded |>
 
 # Low biomass data frame - preserves country data for countries already at target (Palau)
 bottom <- displaced_biomass_gridded |> 
-  select(-bottom_values) |>
-  select(species, rcp, iso_ter1, total_biomass, starts_with(c("bottom"))) |>
+  dplyr::select(-bottom_values) |>
+  dplyr::select(species, rcp, iso_ter1, total_biomass, starts_with(c("bottom"))) |>
   distinct() |> 
   group_by(species, rcp, iso_ter1, total_biomass) |>
   summarize(bottom_values_biomass = sum(bottom_values_biomass),
@@ -230,7 +230,7 @@ displaced_biomass |>
 # Read in R0 data, containing biomass/effort hidden by existing MPAs in all patches. We are only using displaced biomass.
 R0_vec <- read_csv(file.path(dir_processed_data, "mpa_percent.csv")) |> 
   filter(species == "skipjack", rcp == 4.5) |> 
-  select(iso_ter1, biomass) |> 
+  dplyr::select(iso_ter1, biomass) |> 
   deframe()
 
 displaced_biomass |> 
