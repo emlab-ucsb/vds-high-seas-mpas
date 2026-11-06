@@ -34,6 +34,7 @@ existing_mpas <- st_read(file.path(
   "existing_mpas_in_model_area.gpkg"
 )) %>%
   st_shift_longitude() %>%
+  st_transform(crs = pna_crs) %>% # For the buffer later
   mutate(title = "Existing MPA")
 
 # Read in HS polygon
@@ -372,10 +373,13 @@ assessment_extent <- data.frame(
 # and define groups for legend
 pna_eezs_and_patch_10_for_plot <- pna_eezs_and_patch_10 %>%
   mutate(group = ifelse(iso_ter1 == "HS", "nonPNA", "PNA")) %>%
-  st_buffer(0.001)
+  st_buffer(100)
 
 hs_for_plot <- hs %>%
-  st_buffer(0.001)
+  st_buffer(100)
+
+existing_mpas_for_plot <- existing_mpas %>%
+  st_buffer(100) # metres; closes the ~90 m gap at the antimeridian
 
 # Modified map code by Echelle
 high_seas_map <- ggplot() +
@@ -391,9 +395,14 @@ high_seas_map <- ggplot() +
     lwd = 0.1,
     color = "black"
   ) +
-  geom_sf(data = existing_mpas, fill = NA, color = "black", lwd = 0.1) +
+  geom_sf(
+    data = existing_mpas_for_plot,
+    fill = NA,
+    color = "black",
+    lwd = 0.1
+  ) +
   geom_sf_pattern(
-    data = existing_mpas,
+    data = existing_mpas_for_plot,
     pattern = "stripe",
     fill = NA,
     color = NA,

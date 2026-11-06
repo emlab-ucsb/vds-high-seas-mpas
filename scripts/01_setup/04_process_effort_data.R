@@ -28,7 +28,7 @@ source(here("scripts", "directories.R"))
 #### Load data ####
 
 # Import 2022 data
-gfw_effort <- read_csv(file.path(dir_processed_data, "gfw_effort_by_ssvid", "gfw_effort_ssvid_2022_20230908.csv"))
+gfw_effort <- read_csv(file.path(dir_raw_data, "gfw_effort_by_ssvid", "gfw_effort_ssvid_2022_20230908.csv"))
 
 #### Process data ####
 
@@ -77,7 +77,7 @@ vds_days_table <- tibble()
 yr<-c(2017:2022)
 for (yr in 2017:2022) {
   #import data
-  gfw_effort <- read_csv(file.path(dir_processed_data, "gfw_effort_by_ssvid", paste0("gfw_effort_ssvid_", yr, "_20230908.csv")))
+  gfw_effort <- read_csv(file.path(dir_raw_data, "gfw_effort_by_ssvid", paste0("gfw_effort_ssvid_", yr, "_20230908.csv")))
   
   
   vds_days_table <- gfw_effort %>%

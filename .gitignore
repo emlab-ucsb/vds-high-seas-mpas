@@ -39,9 +39,7 @@ data/raw/bell-et-al-2021-tuna-distributions/
 # Ignore raw GFW data
 data/raw/gfw_effort_by_ssvid/
 # Ignore raw MPAtlas data
-data/raw/mpatlas_20201223_clean/
-# Ignore large model output files (all .csvs within model-outputs)
-model-outputs/**/*.csv
+data/raw/mpatlas_export_geo_w_tables_2026-09-14.gdb/
 
 data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2017_20230908.csv
 data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2017.csv
