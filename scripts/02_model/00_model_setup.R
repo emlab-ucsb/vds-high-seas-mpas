@@ -119,7 +119,6 @@ n_patches <- 10
 
 # Read in R0 data, containing biomass/effort hidden by existing MPAs in all patches. We are only using displaced biomass.
 R0_vec <- read_csv(file.path(dir_processed_data, "mpa_percent.csv")) %>% 
-  mutate(effort_norma = eez_area) %>% # we don't have norma effort for all countries, so just make it equal to eez area 
   filter(if(params$displaced_var == "biomass") {species == params$species}
          # if we're looking at biomass, filter for species
          else if (params$displaced_var == "effort_gfw") {gear == params$fishery}
@@ -238,13 +237,6 @@ EEZi <- rel_area %>%
   arrange(iso_ter1) %>%
   arrange(iso_ter1 == "HS") %>%
   deframe()
-
-# EEZi_noHS <- rel_area %>% 
-#   filter(iso_ter1 != "HS") %>% 
-#   mutate(prop_area = area_km2 / sum(area_km2)) %>% 
-#   dplyr::select(iso_ter1, prop_area) %>% 
-#   arrange(iso_ter1) %>%
-#   deframe()
 
 # Calculate q using basic economic mathematics with scalars
 pt_curve <- function(biomass, n) { # Pella-Tomlinson curve
