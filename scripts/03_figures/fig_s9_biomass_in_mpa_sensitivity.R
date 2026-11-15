@@ -258,3 +258,14 @@ ggplot(rev_change_ribbon, aes(x = HS_R_target)) +
 walk(.x = c(".png", ".tiff"),
      ~ggsave(filename = paste0(file.path(dir_figures, "biomass_in_mpa_sensitivity_4.5"), .x), 
              width = 6.5, height = 4.5, bg = "white", dpi = 400))
+
+#### Get results values ####
+
+# Range of PNA revenue change (vs. BAU) in a 30% protection scenario with 0% HS protection
+# across the low/high biomass bookend scenarios (and base case), by RCP
+rev_change |> 
+  filter(near(PNA_R_target, 0.3),
+         near(HS_R_target, 0),
+         scenario_clean %in% c("Base case", "High biomass", "Low biomass")) |> 
+  select(expected_rcp, scenario_clean, rev_change, disc_rev_change, rev_change_perc, disc_rev_change_perc) |> 
+  arrange(expected_rcp, disc_rev_change_perc)
