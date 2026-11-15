@@ -22,7 +22,10 @@ library(here)
 source(here("scripts", "directories.R"))
 
 # Load data
-pna_eezs_and_patch_10 <- st_read(file.path(dir_processed_data, "pna_eezs_and_patch_10.gpkg"))
+pna_eezs_and_patch_10 <- st_read(file.path(
+  dir_processed_data,
+  "pna_eezs_and_patch_10.gpkg"
+))
 
 # Sum areas by territory, keeping patch 10 (HS) last
 pna_areas <- pna_eezs_and_patch_10 %>%
@@ -34,7 +37,11 @@ pna_areas <- pna_eezs_and_patch_10 %>%
 
 # Calculate relative areas
 pna_areas <- pna_areas %>%
-  mutate(prop_area = area_km2/sum(area_km2))
+  mutate(prop_area = area_km2 / sum(area_km2))
 
 # Save
-write.csv(pna_areas, file.path(dir_processed_data, "relative_area.csv"), row.names = F)
+write.csv(
+  pna_areas,
+  file.path(dir_processed_data, "relative_area.csv"),
+  row.names = F
+)

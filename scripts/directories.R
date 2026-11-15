@@ -7,14 +7,14 @@
 ## ::::::::::::::::::::::::::::::::::::::::::
 ## Notes:
 ## Relies on the here package for safe construction of
-## relative file paths.   
+## relative file paths.
 ## ::::::::::::::::::::::::::::::::::::::::::
 
 library(here)
 
 ### MODEL INPUTS AND PROCESSED DATA ###
 
-# Path to this project's raw data folder 
+# Path to this project's raw data folder
 dir_raw_data <- here("data", "raw")
 # Path to this project's processed data folder
 dir_processed_data <- here("data", "processed")

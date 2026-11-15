@@ -167,7 +167,7 @@ bars_both <- pna_biomass_projections |>
   scale_y_continuous(expand = c(0, 0)) +
   labs(x = "RCP", y = "Proportion of skipjack biomass", fill = NULL) +
   theme_classic() +
-  theme(axis.text.x = element_text(size = 10)) 
+  theme(axis.text.x = element_text(size = 10))
 
 map_fix <- function(p, ttl, tag) {
   p +

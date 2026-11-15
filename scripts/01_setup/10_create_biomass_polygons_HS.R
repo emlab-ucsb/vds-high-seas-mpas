@@ -5,13 +5,13 @@
 ## Purpose:
 ## Calculate the proportion of biomass in the nonPNA patch that is within high seas areas
 ## ::::::::::::::::::::::::::::::::::::::::::
-## Notes: 
-## 
+## Notes:
+##
 ## Inputs: extrapolated_bell_rasters_mt_updated_res_[species]_[rcp].tif
 ## Outputs: displaced_biomass_scenarios_HS.csv
 ##
 ## Biomass layers sourced from extrapolated Bell et al. 2021 layers
-## We define current biomass as the 2015-2022 average under RCP 4.5 from Bell et al, 
+## We define current biomass as the 2015-2022 average under RCP 4.5 from Bell et al,
 ## but we also calculate the values for other RCPs as well (and all species)
 ## ::::::::::::::::::::::::::::::::::::::::::
 
@@ -34,61 +34,81 @@ sf::sf_use_s2(FALSE)
 years_selected <- paste0("X", 2015:2022)
 
 # Load in bell et al data - cleaned and extrapolated PNA-wide raster layers
-bell_proc_data_path <- file.path(dir_processed_data, "bell-biomass-rasters-processed")
+bell_proc_data_path <- file.path(
+  dir_processed_data,
+  "bell-biomass-rasters-processed"
+)
 
-for(file in list.files(bell_proc_data_path, pattern = "updated_res")) { 
-  if(grepl(".Rdata|historical|.csv", file)) { next }
-  assign(paste0(str_split(gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file), "_")[[1]][1], "_pna_biomass_", 
-                str_split(gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file), "_")[[1]][2], "_extrapolated_mt_updated_res"), 
-         raster::stack(file.path(bell_proc_data_path, file)))
+for (file in list.files(bell_proc_data_path, pattern = "updated_res")) {
+  if (grepl(".Rdata|historical|.csv", file)) {
+    next
+  }
+  assign(
+    paste0(
+      str_split(
+        gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file),
+        "_"
+      )[[1]][1],
+      "_pna_biomass_",
+      str_split(
+        gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file),
+        "_"
+      )[[1]][2],
+      "_extrapolated_mt_updated_res"
+    ),
+    raster::stack(file.path(bell_proc_data_path, file))
+  )
 }
 
 # Grab the average
-for(i in ls()[grepl("extrapolated_mt_updated_res$", ls())]) {
+for (i in ls()[grepl("extrapolated_mt_updated_res$", ls())]) {
   update <- eval(as.name(i))[[years_selected]] %>% calc(mean, na.rm = T)
   assign(i, update)
 }
 
 # Load in patch data
-pna_eezs_and_patch_10 <- sf::st_read(file.path(dir_processed_data,
-                                               "pna_eezs_and_patch_10.gpkg")) %>%
+pna_eezs_and_patch_10 <- sf::st_read(file.path(
+  dir_processed_data,
+  "pna_eezs_and_patch_10.gpkg"
+)) %>%
   st_shift_longitude()
 
 # Create new polygons for calculation of biomass in nonPNA patch vs HS later
-patch_10 <- pna_eezs_and_patch_10 %>% 
-  filter(iso_ter1 == "HS") %>% 
-  mutate(iso_ter1 = "nonPNA") %>% 
+patch_10 <- pna_eezs_and_patch_10 %>%
+  filter(iso_ter1 == "HS") %>%
+  mutate(iso_ter1 = "nonPNA") %>%
   dplyr::select(iso_ter1)
 
-hs <- st_read(file.path(dir_processed_data, "high_seas.gpkg")) %>% 
-  st_shift_longitude() %>% 
+hs <- st_read(file.path(dir_processed_data, "high_seas.gpkg")) %>%
+  st_shift_longitude() %>%
   mutate(iso_ter1 = "HS")
 
-patch_10 <- patch_10 %>% 
+patch_10 <- patch_10 %>%
   bind_rows(hs)
 
 #### Process data ####
 
 # Define all combinations of rasters with the two patch_10 polygons (HS and nonPNA)
-inputs <- expand.grid(bounds = unique(patch_10$iso_ter1),
-                      rast = str_subset(ls(), "extrapolated"), 
-                      stringsAsFactors = FALSE)
+inputs <- expand.grid(
+  bounds = unique(patch_10$iso_ter1),
+  rast = str_subset(ls(), "extrapolated"),
+  stringsAsFactors = FALSE
+)
 
 # Function to sum biomass within a polygon
 calc_biomass_in_polygon <- function(rast, bounds, option = "sf") {
-  
   bounds <- filter(patch_10, iso_ter1 == bounds)
-  
-  if(option == "sf") { 
-    masked_rast <- get(rast) %>% 
+
+  if (option == "sf") {
+    masked_rast <- get(rast) %>%
       mask(bounds)
-  } else if(option == "raster") { 
+  } else if (option == "raster") {
     bounds_rast <- rasterize(bounds, get(rast), method = "ngb")
-    masked_rast <- get(rast)*bounds_rast
-    }
-  
+    masked_rast <- get(rast) * bounds_rast
+  }
+
   sum_biomass <- cellStats(masked_rast, sum)
-  
+
   return(sum_biomass)
 }
 
@@ -98,30 +118,42 @@ biomass_outputs <- inputs %>%
 
 # Re-run test using raster math
 biomass_outputs_rast <- inputs %>%
-  mutate(biomass = pmap_dbl(list(rast, bounds, option = "raster"), calc_biomass_in_polygon))
+  mutate(
+    biomass = pmap_dbl(
+      list(rast, bounds, option = "raster"),
+      calc_biomass_in_polygon
+    )
+  )
 
 # Check the difference quickly
 ## EB flag - is this supposed to be 0 across the board? or what is our threshold?
-biomass_outputs %>% 
-  rename(biomass_sf = biomass) %>% 
-  left_join(biomass_outputs_rast %>% 
-              rename(biomass_rast = biomass)) %>% 
-  mutate(difference = abs(biomass_rast-biomass_sf))
+biomass_outputs %>%
+  rename(biomass_sf = biomass) %>%
+  left_join(
+    biomass_outputs_rast %>%
+      rename(biomass_rast = biomass)
+  ) %>%
+  mutate(difference = abs(biomass_rast - biomass_sf))
 
 # Get proportion of nonPNA biomass that's in the HS
-R_HS <- biomass_outputs %>% 
-  pivot_wider(names_from = bounds, values_from = biomass) %>% 
-  mutate(displaced = nonPNA - HS,
-         R_e = HS/nonPNA, 
-         species_code = str_extract(rast, "skj|yft|bet"),
-         species = case_when(species_code == "skj" ~ "skipjack", 
-                             species_code == "yft" ~ "yellowfin", 
-                             species_code == "bet" ~ "bigeye"),
-         rcp = as.numeric(str_extract(rast, "4.5|8.5")),
-         scenario_clean = "protect_hs")
+R_HS <- biomass_outputs %>%
+  pivot_wider(names_from = bounds, values_from = biomass) %>%
+  mutate(
+    displaced = nonPNA - HS,
+    R_e = HS / nonPNA,
+    species_code = str_extract(rast, "skj|yft|bet"),
+    species = case_when(
+      species_code == "skj" ~ "skipjack",
+      species_code == "yft" ~ "yellowfin",
+      species_code == "bet" ~ "bigeye"
+    ),
+    rcp = as.numeric(str_extract(rast, "4.5|8.5")),
+    scenario_clean = "protect_hs"
+  )
 
 # Save
 
-write_csv(R_HS,
-          file = file.path(dir_processed_data, 
-                           "displaced_biomass_scenarios_HS.csv"))
+write_csv(
+  R_HS,
+  file = file.path(dir_processed_data, "displaced_biomass_scenarios_HS.csv")
+)
