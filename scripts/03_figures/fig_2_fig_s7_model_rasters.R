@@ -526,6 +526,17 @@ biomass_change %>%
     biomass_change_perc
   )
 
+# Change in PNA harvest when PNA protects 30%
+harvest_change %>%
+  filter(HS_R_target == 0, PNA_R_target == 0.3) %>%
+  dplyr::select(
+    PNA_R_target,
+    nonPNA_R_target,
+    HS_R_target,
+    expected_rcp,
+    harvest_change_perc
+  )
+
 # Change in PNA harvest when HS is fully closed (and PNA protects 30%)
 harvest_change %>%
   filter(HS_R_target == 1, PNA_R_target == 0.3) %>%
