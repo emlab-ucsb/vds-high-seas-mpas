@@ -195,6 +195,7 @@ walk(
     file.path(dir_figures, paste0("skj_pna_distr_2023", .x)),
     panels_all,
     bg = "white",
+    scale = 1.08,
     width = 7,
     height = 8
   )
