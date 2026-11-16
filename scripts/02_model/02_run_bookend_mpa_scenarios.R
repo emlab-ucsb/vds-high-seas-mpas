@@ -48,7 +48,7 @@ increments <- 0.01
 
 nonPNA_R_values <- tibble(HS_R = seq(0, 1, by = increments)) |>
   mutate(nonPNA_R = HS_R * R_HS_4.5, iso_ter1 = "HS") |>
-  select(iso_ter1, displaced_biomass_prop = nonPNA_R)
+  dplyr::select(iso_ter1, displaced_biomass_prop = nonPNA_R)
 
 # Now combine with the bookend PNA values to create all scenarios
 R_input_high <- map(

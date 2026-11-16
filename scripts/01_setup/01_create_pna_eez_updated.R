@@ -40,7 +40,7 @@ pna <- st_read(
   janitor::clean_names() %>%
   filter(iso_sov1 %in% pna_iso3 | iso_ter1 %in% pna_iso3) %>%
   ms_simplify(keep_shapes = TRUE, sys = FALSE) %>%
-  select(iso_ter1, iso_sov1, geoname, area_km2)
+  dplyr::select(iso_ter1, iso_sov1, geoname, area_km2)
 
 #### Patch 10 ####
 

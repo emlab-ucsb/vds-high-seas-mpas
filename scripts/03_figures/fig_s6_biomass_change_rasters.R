@@ -256,7 +256,7 @@ walk(
 # Change in absolute and relative stock biomass when HS is fully closed (and PNA protects 30%)
 biomass_change %>%
   filter(HS_R_target == 1, PNA_R_target == 0.3) %>%
-  select(
+  dplyr::select(
     expected_rcp,
     PNA_R_target,
     nonPNA_R_target,

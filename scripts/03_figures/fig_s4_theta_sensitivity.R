@@ -227,7 +227,7 @@ bau_annual <- model_output_annual %>%
 comparison_Xi <- model_output_annual %>%
   left_join(
     bau_annual %>%
-      select(expected_rcp, mean_Xi, theta) %>%
+      dplyr::select(expected_rcp, mean_Xi, theta) %>%
       rename(baseline_Xi = mean_Xi)
   ) %>%
   mutate(

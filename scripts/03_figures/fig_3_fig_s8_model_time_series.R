@@ -117,7 +117,7 @@ ts_data <- model_output %>%
 ts_data_bau <- ts_data %>%
   filter(str_detect(scenario_clean, "BAU")) %>%
   rename(value_bau = value) %>%
-  select(
+  dplyr::select(
     -scenario_id,
     -scenario_clean,
     -PNA_R_target,

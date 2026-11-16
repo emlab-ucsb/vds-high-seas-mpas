@@ -234,10 +234,10 @@ Bnow_vec <- Bnow * fvec_now # Current distribution of biomass
 # by the proportion of biomass in each patch according to Bell et al (fvec_now)
 Bnow_df <- fvec %>%
   filter(year >= 2017 & year <= 2022 & rcp == params$start_fvec_rcp) %>%
-  select(year, iso_ter1, prop_biomass) %>%
+  dplyr::select(year, iso_ter1, prop_biomass) %>%
   mutate(biomass_mt = prop_biomass * Bnow) %>%
-  select(-prop_biomass) %>%
-  select(iso_ter1, biomass_mt, year)
+  dplyr::select(-prop_biomass) %>%
+  dplyr::select(iso_ter1, biomass_mt, year)
 
 # Read in recent effort 2017-2022 from scaled GFW data
 effort_pres_df <- read.csv(file.path(

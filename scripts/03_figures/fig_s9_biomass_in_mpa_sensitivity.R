@@ -189,7 +189,7 @@ ts_data <- model_outputs %>%
 ts_data_bau <- ts_data %>%
   filter(str_detect(scenario_clean, "BAU")) %>%
   rename(value_bau = value) %>%
-  select(
+  dplyr::select(
     -scenario_id,
     -scenario_clean,
     -PNA_R_target,
@@ -341,7 +341,7 @@ rev_change_ribbon <- rev_change |>
     PNA_R_target == 0.3,
     scenario_clean %in% c("Base case", "High biomass", "Low biomass")
   ) |>
-  select(expected_rcp, HS_R_target, scenario_clean, disc_rev_change_perc) |>
+  dplyr::select(expected_rcp, HS_R_target, scenario_clean, disc_rev_change_perc) |>
   pivot_wider(
     names_from = scenario_clean,
     values_from = disc_rev_change_perc
@@ -414,7 +414,7 @@ rev_change |>
     near(HS_R_target, 0),
     scenario_clean %in% c("Base case", "High biomass", "Low biomass")
   ) |>
-  select(
+  dplyr::select(
     expected_rcp,
     scenario_clean,
     rev_change,
