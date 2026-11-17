@@ -1,5 +1,5 @@
 #' Growth function
-#' 
+#'
 #' This follows discrete logistic growth rate
 #'
 #' @param e Escapement (Biomass - harvest)

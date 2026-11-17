@@ -15,58 +15,73 @@
 ## Inputs: existing_mpas_in_model_area.gpkg (01c_define_existing_mpas.R)
 ##         pna_eezs_and_patch_10.gpkg
 ##         extrapolated_bell_rasters_mt_updated_res_[species]_[rcp].tif
-## 
+##
 ## Outputs: mpa_percent.csv
-##          
+##
 ## ---------------------------
 
 #### Setup ###
 
 # Load libraries
-library(here)       # For safe file paths
-library(tidyverse)  # General data wrangling
-library(sf)         # Spatial functions
-library(raster)     # Raster functions
-library(tmap)       # Spatial plotting 
+library(here) # For safe file paths
+library(tidyverse) # General data wrangling
+library(sf) # Spatial functions
+library(raster) # Raster functions
+library(tmap) # Spatial plotting
 
-# Setup script 
-source(here("scripts","directories.R"))
+# Setup script
+source(here("scripts", "directories.R"))
 
 sf_use_s2(FALSE)
 
 # Load data
-mpas_joined <- st_read(file.path(dir_processed_data, "existing_mpas_in_model_area.gpkg"))
-pna_eezs_and_patch_10 <- st_read(file.path(dir_processed_data,
-                                           "pna_eezs_and_patch_10.gpkg"))
+mpas_joined <- st_read(file.path(
+  dir_processed_data,
+  "existing_mpas_in_model_area.gpkg"
+))
+pna_eezs_and_patch_10 <- st_read(file.path(
+  dir_processed_data,
+  "pna_eezs_and_patch_10.gpkg"
+))
 
 ###
 # EEZ
-### 
+###
 
 # Calculate percent coverage
-perc_coverage_mpa <- NULL 
+perc_coverage_mpa <- NULL
 
-for(i in unique(pna_eezs_and_patch_10$iso_ter1)) { 
-  
+for (i in unique(pna_eezs_and_patch_10$iso_ter1)) {
   mpa_num <- mpas_joined %>% filter(iso_ter1 == i)
-  if(nrow(mpa_num) == 0) { 
+  if (nrow(mpa_num) == 0) {
     total_mpa <- 0
-  } else { 
-      total_mpa <- as.numeric(st_area(mpas_joined %>%
-                                        filter(iso_ter1 == i) %>% 
-                                        st_union()))/1e6 %>% sum()}
-  
-  perc_coverage_mpa <- perc_coverage_mpa %>% 
-    bind_rows(data.frame("layer" = "eez_area", 
-                         "iso_ter1" = i, 
-                         "total_eez" = as.numeric(st_area(pna_eezs_and_patch_10 %>%
-                                                            filter(iso_ter1 == i) %>% 
-                                                            st_union()))/1e6 %>% sum(), 
-                         "total_mpa" = total_mpa) %>% 
-                mutate(prop_eez = total_mpa/total_eez))
+  } else {
+    total_mpa <- as.numeric(st_area(
+      mpas_joined %>%
+        filter(iso_ter1 == i) %>%
+        st_union()
+    )) /
+      1e6 %>% sum()
   }
 
-### 
+  perc_coverage_mpa <- perc_coverage_mpa %>%
+    bind_rows(
+      data.frame(
+        "layer" = "eez_area",
+        "iso_ter1" = i,
+        "total_eez" = as.numeric(st_area(
+          pna_eezs_and_patch_10 %>%
+            filter(iso_ter1 == i) %>%
+            st_union()
+        )) /
+          1e6 %>% sum(),
+        "total_mpa" = total_mpa
+      ) %>%
+        mutate(prop_eez = total_mpa / total_eez)
+    )
+}
+
+###
 # Biomass
 ###
 
@@ -74,91 +89,115 @@ years_selected <- paste0("X", 2015:2022)
 
 # Read in biomass layers
 # We use the 'updated_res' files that are in the original proj
-# but at a high resolution 
+# but at a high resolution
 
-bell_proc_data_path <- file.path(dir_processed_data, "bell-biomass-rasters-processed")
+bell_proc_data_path <- file.path(
+  dir_processed_data,
+  "bell-biomass-rasters-processed"
+)
 
-file_list <- list.files(bell_proc_data_path,
-                        pattern = "updated_res_") %>%
+file_list <- list.files(bell_proc_data_path, pattern = "updated_res_") %>%
   grep(pattern = "historical", invert = TRUE, value = TRUE) # Skip the historical biomass files
 
 # Rename the objects as we read them in - not sure the full renaming is needed?
-for(file in file_list) {
-  assign(paste0(str_split(gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file), "_")[[1]][1], "_pna_biomass_",
-                str_split(gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file), "_")[[1]][2], "_extrapolated_split_mt_wgs84_crs"),
-         raster::stack(file.path(bell_proc_data_path, file)))
+for (file in file_list) {
+  assign(
+    paste0(
+      str_split(
+        gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file),
+        "_"
+      )[[1]][1],
+      "_pna_biomass_",
+      str_split(
+        gsub("extrapolated_bell_rasters_mt_updated_res_|.tif", "", file),
+        "_"
+      )[[1]][2],
+      "_extrapolated_split_mt_wgs84_crs"
+    ),
+    raster::stack(file.path(bell_proc_data_path, file))
+  )
 }
 
 # Calculate the average of the years selected
-for(i in ls()[grepl("_extrapolated_split_mt_wgs84_crs$", ls())]) {
+for (i in ls()[grepl("_extrapolated_split_mt_wgs84_crs$", ls())]) {
   update <- eval(as.name(i))[[years_selected]] %>% calc(mean, na.rm = T)
   assign(i, update)
 }
 
 # Calculate percent coverage
-perc_coverage_biomass <- NULL 
+perc_coverage_biomass <- NULL
 
 pna_eezs_and_patch_10 <- st_shift_longitude(pna_eezs_and_patch_10)
 mpas_joined <- st_shift_longitude(mpas_joined)
 
-for(i in ls()[grepl("wgs84_crs$", ls())]) {
-  
-  for(j in unique(pna_eezs_and_patch_10$iso_ter1)) { 
-    
+for (i in ls()[grepl("wgs84_crs$", ls())]) {
+  for (j in unique(pna_eezs_and_patch_10$iso_ter1)) {
     layer <- eval(as.name(i))
-    
+
     mpas_joined_temp <- mpas_joined %>% filter(iso_ter1 == j)
-    if(nrow(mpas_joined_temp) == 0) {
+    if (nrow(mpas_joined_temp) == 0) {
       mpa_tot <- 0
-    } else { 
-      mpa_tot <- layer %>% 
+    } else {
+      mpa_tot <- layer %>%
         raster::mask(pna_eezs_and_patch_10 %>% filter(iso_ter1 == j)) %>%
         raster::mask(., mpas_joined_temp) %>%
-        terra::values() %>% 
+        terra::values() %>%
         sum(na.rm = T)
     }
-    
-    perc_coverage_biomass <- perc_coverage_biomass %>% 
-      bind_rows(data.frame("layer" = paste0(ifelse(grepl("extrapolated", i), "extrapolated_", ""),"biomass"),
-                           "species" = gsub("_pna_biomass_|extrapolated_|4.5_|8.5_|split_mt|_wgs84_crs", "", i),
-                           "rcp" = ifelse(grepl("4.5", i), 4.5, 8.5), 
-                           "iso_ter1" = j,
-                           "total_eez" = 
-                             layer %>% 
-                             raster::mask(pna_eezs_and_patch_10 %>% filter(iso_ter1 == j)) %>%
-                             terra::values() %>% 
-                             sum(na.rm = T), 
-                           "total_mpa" = mpa_tot) %>% 
-                  mutate(prop_eez = total_mpa/total_eez, 
-                         species = case_when(species == "skj" ~ "skipjack", 
-                                             species == "bet" ~ "bigeye", 
-                                             species == "yft" ~ "yellowfin")))
-    
+
+    perc_coverage_biomass <- perc_coverage_biomass %>%
+      bind_rows(
+        data.frame(
+          "layer" = paste0(
+            ifelse(grepl("extrapolated", i), "extrapolated_", ""),
+            "biomass"
+          ),
+          "species" = gsub(
+            "_pna_biomass_|extrapolated_|4.5_|8.5_|split_mt|_wgs84_crs",
+            "",
+            i
+          ),
+          "rcp" = ifelse(grepl("4.5", i), 4.5, 8.5),
+          "iso_ter1" = j,
+          "total_eez" = layer %>%
+            raster::mask(pna_eezs_and_patch_10 %>% filter(iso_ter1 == j)) %>%
+            terra::values() %>%
+            sum(na.rm = T),
+          "total_mpa" = mpa_tot
+        ) %>%
+          mutate(
+            prop_eez = total_mpa / total_eez,
+            species = case_when(
+              species == "skj" ~ "skipjack",
+              species == "bet" ~ "bigeye",
+              species == "yft" ~ "yellowfin"
+            )
+          )
+      )
   }
-} 
+}
 
 # Combine
-perc_coverage <- perc_coverage_mpa %>% 
-  bind_rows(., perc_coverage_biomass) 
+perc_coverage <- perc_coverage_mpa %>%
+  bind_rows(., perc_coverage_biomass)
 
 # Pivot to make more useful
-perc_coverage <- perc_coverage %>% 
-  dplyr::select(layer, iso_ter1, species, rcp, prop_eez) %>% 
-  pivot_wider(names_from = layer, 
-              values_from = prop_eez)
+perc_coverage <- perc_coverage %>%
+  dplyr::select(layer, iso_ter1, species, rcp, prop_eez) %>%
+  pivot_wider(names_from = layer, values_from = prop_eez)
 
-write_csv(perc_coverage %>% 
-            rename(biomass = extrapolated_biomass), 
-          file.path(dir_processed_data, "mpa_percent.csv"))
+write_csv(
+  perc_coverage %>%
+    rename(biomass = extrapolated_biomass),
+  file.path(dir_processed_data, "mpa_percent.csv")
+)
 
 # Calculate PNA-wide percent coverage of area and biomass in MPAs
-perc_coverage_mpa |> 
-  summarise(total_eez = sum(total_eez), 
-            total_mpa = sum(total_mpa)) |> 
-  mutate(prop_eez = total_mpa/total_eez)
+perc_coverage_mpa |>
+  summarise(total_eez = sum(total_eez), total_mpa = sum(total_mpa)) |>
+  mutate(prop_eez = total_mpa / total_eez)
 
-perc_coverage_biomass |> 
-  group_by(species, rcp) |> 
-  summarise(total_eez = sum(total_eez), 
-            total_mpa = sum(total_mpa)) |> 
-  mutate(prop_eez = total_mpa/total_eez)
+perc_coverage_biomass |>
+  group_by(species, rcp) |>
+  summarise(total_eez = sum(total_eez), total_mpa = sum(total_mpa)) |>
+  mutate(prop_eez = total_mpa / total_eez)

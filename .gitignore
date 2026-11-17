@@ -40,19 +40,5 @@ data/raw/bell-et-al-2021-tuna-distributions/
 data/raw/gfw_effort_by_ssvid/
 # Ignore raw MPAtlas data
 data/raw/mpatlas_export_geo_w_tables_2026-09-14.gdb/
-
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2017_20230908.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2017.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2018_20230908.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2018.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2019_20230908.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2019.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2020_20230908.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2020.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2021_20230908.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2021.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2022_20230908.csv
-data/processed/gfw_effort_by_ssvid/gfw_effort_ssvid_2022.csv
-data/processed/gfw_effort_by_ssvid/README.txt
 # Ignore raw Marine Regions EEZ data (too large for GitHub; see README)
 data/raw/World_EEZ_v11_20191118_gpkg/*.gpkg
