@@ -48,6 +48,9 @@ def _parse_entries(fp):
 TARGET_SPLIT_REGEX = re.compile(r':{1,2} *')
 def _parse_entry(l, deps_graph):
     target, deps = TARGET_SPLIT_REGEX.split(l, 1)
+    # Skip special targets like .PHONY, which aren't part of the workflow
+    if target.startswith('.'):
+        return
     deps_graph[target] = [dep for dep in deps.split() if dep != '|']
 
 
